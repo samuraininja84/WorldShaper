@@ -16,37 +16,37 @@ namespace WorldShaper
         /// <remarks>If the <c>target</c> is null, this property attempts to find a <see cref="GameObject"/> with the specified tag. 
         /// Ensure that the <c>tag</c> is correctly set and corresponds to an existing <see cref="GameObject"/> in the scene.
         /// </remarks>
-        public GameObject Value => target != null ? target : GameObject.FindWithTag(tag);
+        public readonly GameObject Value => target != null ? target : GameObject.FindWithTag(tag);
 
         /// <summary>
         /// Gets the <see cref="UnityEngine.Transform"/> component of the target object.
         /// </summary>
-        public Transform Transform => target != null ? target.transform : null;
+        public readonly Transform Transform => target != null ? target.transform : null;
 
         /// <summary>
         /// Gets the position of the target in world space.
         /// </summary>
-        public Vector3 Position => target != null ? target.transform.position : Vector3.zero;
+        public readonly Vector3 Position => target != null ? target.transform.position : Vector3.zero;
 
         /// <summary>
         /// The position of the target in local space.
         /// </summary>
-        public Vector3 LocalPosition => target != null ? target.transform.localPosition : Vector3.zero;
+        public readonly Vector3 LocalPosition => target != null ? target.transform.localPosition : Vector3.zero;
 
         /// <summary>
         /// The rotation of the target in world space.
         /// </summary>
-        public Quaternion Rotation => target != null ? target.transform.rotation : Quaternion.identity;
+        public readonly Quaternion Rotation => target != null ? target.transform.rotation : Quaternion.identity;
 
         /// <summary>
         /// The rotation of the target in local space.
         /// </summary>
-        public Quaternion LocalRotation => target != null ? target.transform.localRotation : Quaternion.identity;
+        public readonly Quaternion LocalRotation => target != null ? target.transform.localRotation : Quaternion.identity;
 
         /// <summary>
         /// Indicates whether the target GameObject is null or not set.
         /// </summary>
-        public bool Empty => target == null;
+        public readonly bool Empty => target == null;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ObjectLocator"/> class with the specified tag.
@@ -75,7 +75,7 @@ namespace WorldShaper
         /// <summary>
         /// Gets the default <see cref="ObjectLocator"/>, which points to the "Player" object.
         /// </summary>
-        public static ObjectLocator Default => new ObjectLocator("Player");
+        public static ObjectLocator Default => new("Player");
 
         /// <summary>
         /// Sets the position of the target's transform.
@@ -84,7 +84,7 @@ namespace WorldShaper
         /// <param name="position">The new position to set for the target.</param>
         /// <param name="local">A value indicating whether the position should be set in local space. 
         /// <see langword="true"/> to set the local position; otherwise, <see langword="false"/> to set the global position.</param>
-        public void Set(Vector3 position, bool local = false, bool killVelocity = true)
+        public readonly void Set(Vector3 position, bool local = false, bool killVelocity = true)
         {
             // Ensure the target is not null before setting its position.
             if (target == null)
@@ -145,7 +145,7 @@ namespace WorldShaper
         /// <param name="rotation">The desired rotation to apply to the target.</param>
         /// <param name="local">A value indicating whether the rotation should be applied in local space. 
         /// <see langword="true"/> to apply the rotation in local space; otherwise, <see langword="false"/> to apply it in world space.</param>
-        public void Set(Quaternion rotation, bool local = false, bool killVelocity = true)
+        public readonly void Set(Quaternion rotation, bool local = false, bool killVelocity = true)
         {
             // Set the rotation of the target's transform to the specified value based on whether it should be local or world space.
             if (target == null)
@@ -187,7 +187,7 @@ namespace WorldShaper
         /// <param name="position">The position to set, represented as a <see cref="Vector3"/>.</param>
         /// <param name="rotation">The rotation to set, represented as a <see cref="Quaternion"/>.</param>
         /// <param name="local">A value indicating whether the position and rotation should be set in local space.</param>
-        public void Set(Vector3 position, Quaternion rotation, bool local = false, bool killVelocity = true)
+        public readonly void Set(Vector3 position, Quaternion rotation, bool local = false, bool killVelocity = true)
         {
             // Ensure the target is not null before setting its position.
             if (target == null)
@@ -283,20 +283,22 @@ namespace WorldShaper
         /// <summary>
         /// Clears the current target, setting it to null.
         /// </summary>
-        /// <remarks>This method resets the target to its default state. After calling this method,  any
-        /// operations dependent on the target will need to reinitialize or set a new target.</remarks>
+        /// <remarks>
+        /// This method resets the target to its default state. After calling this method, any
+        /// operations dependent on the target will need to reinitialize or set a new target.
+        /// </remarks>
         public void Clear() => target = null;
 
         /// <summary>
         /// Retrieves a component of the specified type from the target GameObject.
         /// </summary>
-        /// <remarks>This method attempts to retrieve a component of the specified type from the target
-        /// GameObject. If the target GameObject is <see langword="null"/>, or if the component of the specified type
-        /// does not exist, the method returns <see langword="null"/>.</remarks>
+        /// <remarks>
+        /// This method attempts to retrieve a component of the specified type from the target GameObject. 
+        /// If the target GameObject is <see langword="null"/>, or if the component of the specified type does not exist, the method returns <see langword="null"/>.
+        /// </remarks>
         /// <typeparam name="T">The type of the component to retrieve. Must derive from <see cref="Component"/>.</typeparam>
-        /// <returns>The component of type <typeparamref name="T"/> if it exists on the target GameObject; otherwise, <see
-        /// langword="null"/>.</returns>
-        public T GetComponent<T>() where T : Component
+        /// <returns>The component of type <typeparamref name="T"/> if it exists on the target GameObject; otherwise, <see langword="null"/>.</returns>
+        public readonly T GetComponent<T>() where T : Component
         {
             // Initialize the component variable to null.
             T component = null;
@@ -315,15 +317,14 @@ namespace WorldShaper
         /// <summary>
         /// Attempts to retrieve a component of the specified type from the target object.
         /// </summary>
-        /// <remarks>This method checks if the target object is not <see langword="null"/> and attempts to
-        /// retrieve the specified component. If the target is <see langword="null"/>, the method returns <see
-        /// langword="false"/> and sets <paramref name="component"/> to <see langword="null"/>.</remarks>
+        /// <remarks>
+        /// This method checks if the target object is not <see langword="null"/> and attempts to retrieve the specified component. 
+        /// If the target is <see langword="null"/>, the method returns <see langword="false"/> and sets <paramref name="component"/> to <see langword="null"/>.
+        /// </remarks>
         /// <typeparam name="T">The type of the component to retrieve.</typeparam>
-        /// <param name="component">When this method returns, contains the component of type <typeparamref name="T"/> if found; otherwise, <see
-        /// langword="null"/>.</param>
-        /// <returns><see langword="true"/> if the component of type <typeparamref name="T"/> is found; otherwise, <see
-        /// langword="false"/>.</returns>
-        public bool TryGetComponent<T>(out T component)
+        /// <param name="component">When this method returns, contains the component of type <typeparamref name="T"/> if found; otherwise, <see langword="null"/>.</param>
+        /// <returns><see langword="true"/> if the component of type <typeparamref name="T"/> is found; otherwise, <see langword="false"/>.</returns>
+        public readonly bool TryGetComponent<T>(out T component)
         {
             // If the target is not null, try to get the component of type T.
             if (target != null) return target.TryGetComponent(out component);
@@ -339,10 +340,8 @@ namespace WorldShaper
         /// Determines whether the specified tag matches the current tag, using a case-insensitive comparison.
         /// </summary>
         /// <param name="objTag">The tag to compare with the current tag. Cannot be null.</param>
-        /// <returns>
-        /// <see langword="true"/> if the specified tag matches the current tag; otherwise, <see langword="false"/>.
-        /// </returns>
-        public bool Contains(string objTag) => string.Equals(tag, objTag, StringComparison.OrdinalIgnoreCase);
+        /// <returns><see langword="true"/> if the specified tag matches the current tag; otherwise, <see langword="false"/>.</returns>
+        public readonly bool Contains(string objTag) => string.Equals(tag, objTag, StringComparison.OrdinalIgnoreCase);
 
         /// <summary>
         /// Determines whether the specified <see cref="GameObject"/> matches the criteria based on its tag.
@@ -350,27 +349,21 @@ namespace WorldShaper
         /// <param name="obj">The <see cref="GameObject"/> to evaluate. Must not be <c>null</c>.</param>
         /// <returns><see langword="true"/> if the tag of the specified <see cref="GameObject"/> is contained in the criteria; 
         /// otherwise, <see langword="false"/>.</returns>
-        public bool Matching(GameObject obj) => Contains(obj.tag);
+        public readonly bool Matching(GameObject obj) => Contains(obj.tag);
 
         /// <summary>
         /// Determines whether the specified object is equal to the current object.
         /// </summary>
         /// <param name="obj">The object to compare with the current object.</param>
-        /// <returns><see langword="true"/> if the specified object is an <see cref="ObjectLocator"/>  and has the same <see
-        /// cref="Value"/> and <c>tag</c> (case-insensitive);  otherwise, <see langword="false"/>.</returns>
-        public override bool Equals(object obj)
+        /// <returns><see langword="true"/> if the specified object is an <see cref="ObjectLocator"/>  and has the same <see cref="Value"/> and <c>tag</c> (case-insensitive); 
+        /// otherwise, <see langword="false"/>.</returns>
+        public override readonly bool Equals(object obj)
         {
             // If the object is an ObjectReference, check if it matches the Value and tag.
-            if (obj is ObjectLocator other)
-            {
-                return Value == other.Value && string.Equals(tag, other.tag, StringComparison.OrdinalIgnoreCase);
-            }
+            if (obj is ObjectLocator other) return Value == other.Value && string.Equals(tag, other.tag, StringComparison.OrdinalIgnoreCase);
 
             // If the object is a GameObject, check if it matches the Value and tag.
-            if (obj is GameObject gameObject)
-            {
-                return Value == gameObject && string.Equals(tag, gameObject.tag, StringComparison.OrdinalIgnoreCase);
-            }
+            if (obj is GameObject gameObject) return Value == gameObject && string.Equals(tag, gameObject.tag, StringComparison.OrdinalIgnoreCase);
 
             // If the object is not an ObjectReference or GameObject, return false.
             return false;
@@ -379,11 +372,12 @@ namespace WorldShaper
         /// <summary>
         /// Returns a hash code for the current object.
         /// </summary>
-        /// <remarks>The hash code is computed using the hash codes of the <c>Value</c> and <c>tag</c>
-        /// properties. This ensures that objects with the same <c>Value</c> and <c>tag</c> (case-insensitively) produce
-        /// the same hash code.</remarks>
+        /// <remarks>
+        /// The hash code is computed using the hash codes of the <c>Value</c> and <c>tag</c> properties. 
+        /// This ensures that objects with the same <c>Value</c> and <c>tag</c> (case-insensitively) produce the same hash code.
+        /// </remarks>
         /// <returns>An integer representing the hash code of the current object.</returns>
-        public override int GetHashCode()
+        public override readonly int GetHashCode()
         {
             // Use a combination of the hash codes of the Value and tag for a unique hash code.
             int hash = 17;
@@ -395,9 +389,8 @@ namespace WorldShaper
         /// <summary>
         /// Returns a string representation of the object, including the target's name and tag if available.
         /// </summary>
-        /// <returns>A string in the format "<c>{target.name} (Tag: {tag})</c>" if the target is not null; otherwise, a string
-        /// in the format "<c>(Tag: {tag})</c>".</returns>
-        public override string ToString() => target != null ? $"{target.name} (Tag: {tag})" : $"(Tag: {tag})";
+        /// <returns>A string in the format "<c>{target.name} (Tag: {tag})</c>" if the target is not null; otherwise, a string in the format "<c>(Tag: {tag})</c>".</returns>
+        public override readonly string ToString() => target != null ? $"{target.name} (Tag: {tag})" : $"(Tag: {tag})";
 
         // Implicit conversion from ObjectReference to GameObject
         public static implicit operator GameObject(ObjectLocator objRef) => objRef.Value;
