@@ -560,11 +560,12 @@ namespace WorldShaper.Editor
                 // Draw a load area button to test loading the area for the impassable handle
                 if (GUILayout.Button(loadContent, buttonStyle))
                 {
-                    // If a transition is currently in progress, cancel it to avoid conflicts
-                    if (Transistor.IsTransitioning) CancelLoadTask();
+                    //// If a transition is currently in progress, cancel it to avoid conflicts
+                    // if (Transistor.IsTransitioning) CancelLoadTask();
 
-                    // Load the area for the impassable handle using the provided cancellation token
-                    LoadArea(handle, handleName, source.Token);
+                    //// Load the area for the impassable handle using the provided cancellation token
+                    // LoadArea(handle, handleName, source.Token);
+                    LoadArea(handle, handleName);
                 }
 
                 // Reset the color if the handle was marked it invalid
@@ -729,11 +730,12 @@ namespace WorldShaper.Editor
             // Draw a load area button to test loading the area for the impassable handle
             if (GUILayout.Button(loadContent, buttonStyle))
             {
-                // If a transition is currently in progress, cancel it to avoid conflicts
-                if (Transistor.IsTransitioning) CancelLoadTask();
+                //// If a transition is currently in progress, cancel it to avoid conflicts
+                // if (Transistor.IsTransitioning) CancelLoadTask();
 
-                // Load the area for the impassable handle using the provided cancellation token
-                LoadArea(handle, handleName, source.Token);
+                //// Load the area for the impassable handle using the provided cancellation token
+                // LoadArea(handle, handleName, source.Token);
+                LoadArea(handle, handleName);
             }
 
             // Reset the color if the handle was marked it invalid
@@ -984,11 +986,12 @@ namespace WorldShaper.Editor
                     // Draw a load area button to test loading the area for the impassable handle
                     if (GUI.Button(loadRect, loadContent, buttonStyle)) 
                     {
-                        // If a transition is currently in progress, cancel it to avoid conflicts
-                        if (Transistor.IsTransitioning) CancelLoadTask();
+                        //// If a transition is currently in progress, cancel it to avoid conflicts
+                        // if (Transistor.IsTransitioning) CancelLoadTask();
 
-                        // Load the area for the impassable handle using the provided cancellation token
-                        LoadArea(handle, connection, source.Token);
+                        //// Load the area for the impassable handle using the provided cancellation token
+                        // LoadArea(handle, connection, source.Token);
+                        LoadArea(handle, connection);
                     }
 
                     // Reset the color if the connection was marked it invalid
@@ -1006,11 +1009,12 @@ namespace WorldShaper.Editor
                     // Add a button to load the destination when clicked
                     if (GUI.Button(loadDestinationRect, loadDestinationContent, buttonStyle)) 
                     {
-                        // If a transition is currently in progress, cancel it to avoid conflicts
-                        if (Transistor.IsTransitioning) CancelLoadTask();
+                        //// If a transition is currently in progress, cancel it to avoid conflicts
+                        // if (Transistor.IsTransitioning) CancelLoadTask();
 
-                        // Load the destination for the connection using the provided cancellation token
-                        LoadDestination(connection, source.Token);
+                        //// Load the destination for the connection using the provided cancellation token
+                        // LoadDestination(connection, source.Token);
+                        LoadDestination(connection);
                     }   
 
                     // Reset the color if the connection was marked it invalid
@@ -1241,7 +1245,7 @@ namespace WorldShaper.Editor
 
         #region Load Methods
 
-        private async void LoadArea(AreaHandle handle, string handleName, CancellationToken token)
+        private async void LoadArea(AreaHandle handle, string handleName, CancellationToken token = default)
         {
             // If the handle name is not provided, get the handle name for logging purposes, replacing any underscores with spaces
             handleName ??= handle.Name.Replace("_", " ");
@@ -1277,7 +1281,7 @@ namespace WorldShaper.Editor
             }   
         }
 
-        private async void LoadArea(AreaHandle handle, Connection connection, CancellationToken token)
+        private async void LoadArea(AreaHandle handle, Connection connection, CancellationToken token = default)
         {
             // Get the handle name for logging purposes, replacing any underscores with spaces
             string handleName = handle.Name.Replace("_", " ");
@@ -1333,7 +1337,7 @@ namespace WorldShaper.Editor
             }
         }
 
-        private async void LoadDestination(Connection connection, CancellationToken token)
+        private async void LoadDestination(Connection connection, CancellationToken token = default)
         {
             // If the connection is invalid, log an error to the console and return early
             if (!connection.IsValid)

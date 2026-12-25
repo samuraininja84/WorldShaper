@@ -138,20 +138,22 @@ namespace WorldShaper.Editor
 
         private async void TryLoadArea(AreaHandle handle, string connectionName)
         {
-            // Cancel any ongoing transition if a new area load is requested while transitioning
-            if (Transistor.IsTransitioning) CancelLoadTask();
+            //// Cancel any ongoing transition if a new area load is requested while transitioning
+            //if (Transistor.IsTransitioning) CancelLoadTask();
 
-            // Load the area using the area handle and connection name
-            await LoadArea(handle, connectionName, source.Token);
+            //// Load the area using the area handle and connection name
+            //await LoadArea(handle, connectionName, source.Token);
+            await LoadArea(handle, connectionName);
         }
 
         private async void TryLoadDestination(AreaHandle handle, string connectionName)
         {
-            // Cancel any ongoing transition if a new area load is requested while transitioning
-            if (Transistor.IsTransitioning) CancelLoadTask();
+            //// Cancel any ongoing transition if a new area load is requested while transitioning
+            //if (Transistor.IsTransitioning) CancelLoadTask();
 
-            // Load the destination area using the area handle and connection name
-            await LoadDestination(handle, connectionName, source.Token);
+            //// Load the destination area using the area handle and connection name
+            //await LoadDestination(handle, connectionName, source.Token);
+            await LoadDestination(handle, connectionName);
         }
 
         private void CancelLoadTask()
@@ -314,7 +316,7 @@ namespace WorldShaper.Editor
             }
         }
 
-        private static async WorldShaperTask LoadArea(AreaHandle handle, string connectionName, CancellationToken token)
+        private static async WorldShaperTask LoadArea(AreaHandle handle, string connectionName, CancellationToken token = default)
         {
             // Get the handle name for logging purposes, replacing any underscores with spaces
             string handleName = handle.Name.Replace("_", " ");
@@ -378,7 +380,7 @@ namespace WorldShaper.Editor
             }
         }
 
-        private static async WorldShaperTask LoadDestination(AreaHandle handle, string connectionName, CancellationToken token)
+        private static async WorldShaperTask LoadDestination(AreaHandle handle, string connectionName, CancellationToken token = default)
         {
             // Get the connection using the selected endPoint name
             Connection connection = handle.GetConnection(connectionName);
