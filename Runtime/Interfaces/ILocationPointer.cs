@@ -1,3 +1,4 @@
+using System.Threading;
 using UnityEngine;
 using WorldShaper.Threading.Tasks;
 
@@ -31,8 +32,9 @@ namespace WorldShaper
         /// It ensures that all required dependencies and configurations are set up. 
         /// The method is asynchronous and may involve operations such as loading data or establishing connections.
         /// </remarks>
+        /// <param name="token">A cancellation token that can be used to cancel the initialization operation. The default value is <see langword="default"/>.</param>
         /// <returns>A <see cref="WorldShaperTask"/> representing the asynchronous initialization operation.</returns>
-        WorldShaperTask Initialize();
+        WorldShaperTask Initialize(CancellationToken token = default);
 
         /// <summary>
         /// Activates the current instance, enabling it to perform its intended operations.
@@ -41,8 +43,9 @@ namespace WorldShaper
         /// Ensure that any required dependencies or configurations are set before calling this method. 
         /// The activation process is asynchronous and should be awaited to ensure completion.
         /// </remarks>
+        /// <param name="token">A cancellation token that can be used to cancel the activation operation. The default value is <see langword="default"/>.</param>
         /// <returns>A <see cref="WorldShaperTask"/> representing the asynchronous activation operation.</returns>
-        WorldShaperTask Activate();
+        WorldShaperTask Activate(CancellationToken token = default);
 
         /// <summary>
         /// Executes logic when entering a specific <see cref="ILocationPointer"/>.
@@ -51,8 +54,9 @@ namespace WorldShaper
         /// This method is typically invoked automatically by the <see cref="ILocationPointer"/> when the behavior is activated.
         /// Override this method to define custom behavior that should execute upon entering the <see cref="ILocationPointer"/>.
         /// </remarks>
+        /// <param name="token">A cancellation token that can be used to cancel the entry operation. The default value is <see langword="default"/>.</param>
         /// <returns>A <see cref="WorldShaperTask"/> that represents the asynchronous operation. The task completes when the entry logic has finished executing.</returns>
-        WorldShaperTask Enter();
+        WorldShaperTask Enter(CancellationToken token = default);
 
         /// <summary>
         /// Executes logic when exiting a specific <see cref="ILocationPointer"/>.
@@ -60,8 +64,10 @@ namespace WorldShaper
         /// <remarks>
         /// This method is typically invoked automatically by the <see cref="ILocationPointer"/> when the behavior is deactivated.
         /// Override this method to define custom behavior that should execute upon exiting the <see cref="ILocationPointer"/>.
+        /// </remarks>
+        /// <param name="token">A cancellation token that can be used to cancel the exit operation. The default value is <see langword="default"/>.</param>
         /// <returns>A <see cref="WorldShaperTask"/> that represents the asynchronous operation. The task completes when the exit logic has finished executing.</returns>
-        WorldShaperTask Exit();
+        WorldShaperTask Exit(CancellationToken token = default);
 
         /// <summary>
         /// Retrieves the current position of the connectable object in the world space.

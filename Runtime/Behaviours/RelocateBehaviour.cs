@@ -1,3 +1,4 @@
+using System.Threading;
 using UnityEngine;
 using WorldShaper.Threading.Tasks;
 
@@ -12,7 +13,7 @@ namespace WorldShaper
 
         public Vector3 Position => transform.position + positionOffset;
 
-        public virtual WorldShaperTask OnActivate()
+        public virtual WorldShaperTask OnActivate(CancellationToken token = default)
         {
             // Ensure the target reference is valid
             target.FindIfNull();

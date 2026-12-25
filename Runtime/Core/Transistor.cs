@@ -104,8 +104,9 @@ namespace WorldShaper
         /// The connection matching the end point is disabled for interaction during this process.
         /// </remarks>
         /// <param name="handle">The <see cref="AreaHandle"/> representing the area to initialize. Must contain valid connections.</param>
+        /// <param name="token">A cancellation token that can be used to cancel the initialization operation. The default value is <see langword="default"/>.</param>
         /// <returns>A <see cref="Task"/> that represents the asynchronous operation.</returns>
-        public static async WorldShaperTask Intialize(AreaHandle handle)
+        public static async WorldShaperTask Intialize(AreaHandle handle, CancellationToken token = default)
         {
             // If the area handle for the loaded scene has no connections, log a debug message and return, ignoring the scene
             if (!handle.HasConnections())
@@ -121,7 +122,7 @@ namespace WorldShaper
             locations = ILocationPointerExtensions.GetLocationPointers();
 
             // Convert the locations to a list of initialization tasks
-            var operations = locations.Select(connectable => connectable.Value.Initialize());
+            var operations = locations.Select(connectable => connectable.Value.Initialize(token));
 
             // Await the completion of all initialization tasks
             await operations.Combine();
@@ -134,8 +135,9 @@ namespace WorldShaper
         /// <remarks>This method retrieves the location object corresponding to the entryPoint, disables its interaction, and then performs the activation asynchronously.</remarks>
         /// <param name="handle">The <see cref="AreaHandle"/> representing the area being entered. Must contain valid connections.</param>
         /// <param name="entryPoint">The entry point string to search for.</param>
+        /// <param name="token">A cancellation token that can be used to cancel the activation operation. The default value is <see langword="default"/>.</param>
         /// <returns>A <see cref="Task"/> that represents the asynchronous operation.</returns>
-        public static async WorldShaperTask OnActivate(AreaHandle handle, string entryPoint)
+        public static async WorldShaperTask OnActivate(AreaHandle handle, string entryPoint, CancellationToken token = default)
         {
             // If the area handle for the loaded scene has no connections ignore the scene for player relocation and return
             if (!handle.HasConnections()) return;
@@ -150,7 +152,7 @@ namespace WorldShaper
                 connectable.SetActive(false);
 
                 // Add the activation task for the matching location
-                await connectable.Activate();
+                await connectable.Activate(token);
             }
 
             // Return a completed task if no matching location is found
@@ -166,8 +168,9 @@ namespace WorldShaper
         /// </remarks>
         /// <param name="handle">The <see cref="AreaHandle"/> representing the area being entered. Must contain valid connections.</param>
         /// <param name="entryPoint">The entry point string to search for.</param>
+        /// <param name="token">A cancellation token that can be used to cancel the operation. The default value is <see langword="default"/>.</param>
         /// <returns>A <see cref="Task"/> that represents the asynchronous operation.</returns>
-        public static async WorldShaperTask OnEnter(AreaHandle handle, string entryPoint)
+        public static async WorldShaperTask OnEnter(AreaHandle handle, string entryPoint, CancellationToken token = default)
         {
             // If the area handle for the loaded scene has no connections ignore the scene for player relocation and return
             if (!handle.HasConnections()) return;
@@ -179,7 +182,7 @@ namespace WorldShaper
                 currentLocation.SetValue(connectable);
 
                 // Await the OnEntry task for the matching location
-                await connectable.Enter();
+                await connectable.Enter(token);
 
                 // Enable the location after entry to allow interaction
                 connectable.SetActive(true);
@@ -203,8 +206,9 @@ namespace WorldShaper
         /// </list>
         /// </remarks>
         /// <param name="transition">The <see cref="TransitionInfo"/> containing the area handle and transition settings.</param>
+        /// <param name="token">A cancellation token that can be used to cancel the transition operation. The default value is <see langword="default"/>.</param>
         /// <returns>A <see cref="Task"/> that represents the asynchronous operation.</returns>
-        public static async WorldShaperTask Execute(TransitionInfo transition)
+        public static async WorldShaperTask Execute(TransitionInfo transition, CancellationToken token = default)
         {
             // Store the area handle and transition settings from the TransitionInfo object
             var handle = transition.Area;
@@ -216,13 +220,13 @@ namespace WorldShaper
             bool unloadUnusedAssets = settings.HasFlag(TransitionInfo.Settings.UnloadUnusedAssets);
 
             // Load the new area using the AreaHandleDispatcher
-            await AreaHandleDispatcher.LoadAreas(handle, transitionProgress, reloadActiveScene, reloadAdditiveScenes, unloadUnusedAssets);
+            await AreaHandleDispatcher.LoadAreas(handle, transitionProgress, reloadActiveScene, reloadAdditiveScenes, unloadUnusedAssets, token);
 
             // Initialize locations for the loaded area
-            await Intialize(handle);
+            await Intialize(handle, token);
 
             // Invoke the OnActivate method to handle activation logic
-            await OnActivate(handle, transition.Connection.Name);
+            await OnActivate(handle, transition.Connection.Name, token);
 
             // Invoke the EndPointChanged action to signal that the endpoint has changed
             OnEntryPointChanged.Invoke(transition.Connection.Name);
@@ -340,7 +344,7 @@ namespace WorldShaper
             }
 
             // Switch to the new area using the connection and transition settings
-            await Execute(transition);
+            await Execute(transition, token);
 
             // Wait for the specified delay before loading the new area
             if (transition.Delays.y > 0f) await WorldShaperTask.Delay(TimeSpan.FromSeconds(transition.Delays.y), token);
@@ -356,7 +360,7 @@ namespace WorldShaper
             }   
 
             // Await the OnEnter event of the world map after the transition is complete
-            await OnEnter(transition.Area, transition.Connection.Name);
+            await OnEnter(transition.Area, transition.Connection.Name, token);
 
             // Invoke the OnTransitionCompleted action to signal the completion of the transition
             OnTransitionCompleted.Invoke();

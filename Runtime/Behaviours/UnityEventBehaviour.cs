@@ -1,3 +1,4 @@
+using System.Threading;
 using UnityEngine;
 using UnityEngine.Events;
 using WorldShaper.Threading.Tasks;
@@ -11,7 +12,7 @@ namespace WorldShaper
         public UnityEvent onEnter;
         public UnityEvent onExit;
 
-        public WorldShaperTask OnInitialize()
+        public WorldShaperTask OnInitialize(CancellationToken token = default)
         {
             // Invoke the OnInitialize UnityEvent
             onInitialize?.Invoke();
@@ -20,7 +21,7 @@ namespace WorldShaper
             return WorldShaperTask.CompletedTask;
         }
 
-        public WorldShaperTask OnActivate()
+        public WorldShaperTask OnActivate(CancellationToken token = default)
         {
             // Invoke the OnActivate UnityEvent
             onActivate?.Invoke();
@@ -29,7 +30,7 @@ namespace WorldShaper
             return WorldShaperTask.CompletedTask;
         }
 
-        public WorldShaperTask OnEnter()
+        public WorldShaperTask OnEnter(CancellationToken token = default)
         {
             // Invoke the OnEnter UnityEvent
             onEnter?.Invoke();
@@ -38,7 +39,7 @@ namespace WorldShaper
             return WorldShaperTask.CompletedTask;
         }
 
-        public WorldShaperTask OnExit()
+        public WorldShaperTask OnExit(CancellationToken token = default)
         {
             // Invoke the OnExit UnityEvent
             onExit?.Invoke();

@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Threading;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEditor;
@@ -1210,7 +1211,7 @@ namespace WorldShaper.Editor
 
         #region Load Methods
 
-        private async void LoadArea(AreaHandle handle, string handleName = null)
+        private async void LoadArea(AreaHandle handle, string handleName = null, CancellationToken token = default)
         {
             // If the handle name is not provided, get the handle name for logging purposes, replacing any underscores with spaces
             handleName ??= handle.Name.Replace("_", " ");
@@ -1229,16 +1230,16 @@ namespace WorldShaper.Editor
             if (!Application.isPlaying)
             {
                 // Load the area for the area handle using the EditorAreaHandleDispatcher
-                await EditorLoad(handle, loadPersistentScenes, true);
+                await EditorLoad(handle, loadPersistentScenes, true, token);
             }
             else
             {
                 // Load the area using the handle's LoadArea method
-                handle.LoadArea();
+                handle.LoadArea(token);
             }
         }
 
-        private async void LoadArea(AreaHandle handle, Connection connection)
+        private async void LoadArea(AreaHandle handle, Connection connection, CancellationToken token = default)
         {
             // Get the handle name for logging purposes, replacing any underscores with spaces
             string handleName = handle.Name.Replace("_", " ");
@@ -1257,7 +1258,7 @@ namespace WorldShaper.Editor
             if (!Application.isPlaying)
             {
                 // Load the area for the area handle using the EditorAreaHandleDispatcher
-                await EditorLoad(handle, loadPersistentScenes, true);
+                await EditorLoad(handle, loadPersistentScenes, true, token);
 
                 // Find the location with the connection name
                 ILocationPointer[] pointers = ILocationPointerExtensions.GetAllLocations().ToArray();
@@ -1282,11 +1283,11 @@ namespace WorldShaper.Editor
             else
             {
                 // Load the area using the connection
-                connection.LoadArea();
+                connection.LoadArea(token);
             }
         }
 
-        private async void LoadDestination(Connection connection)
+        private async void LoadDestination(Connection connection, CancellationToken token = default)
         {
             // If the connection is invalid, log an error to the console and return early
             if (!connection.IsValid)
@@ -1302,7 +1303,7 @@ namespace WorldShaper.Editor
             if (!Application.isPlaying)
             {
                 // Load the area for the destination area handle using the EditorAreaHandleDispatcher
-                await EditorLoad(connection.destination.Area, loadPersistentScenes, true);
+                await EditorLoad(connection.destination.Area, loadPersistentScenes, true, token);
 
                 // Find the location with the connection name
                 ILocationPointer[] pointers = ILocationPointerExtensions.GetAllLocations().ToArray();
@@ -1327,7 +1328,7 @@ namespace WorldShaper.Editor
             else
             {
                 // Load the destination using the connection
-                connection.LoadDestination();
+                connection.LoadDestination(token);
             }
         }
 
@@ -1346,8 +1347,9 @@ namespace WorldShaper.Editor
         /// </remarks>
         /// <param name="handle">The <see cref="AreaHandle"/> representing the group of scenes to load.</param>
         /// <param name="unloadUnusedAssets">A boolean value indicating whether to unload unused assets after unloading scenes. The default value is <see langword="false"/>.</param>
+        /// <param name="token">A <see cref="CancellationToken"/> to observe while waiting for the task to complete.</param>
         /// <returns>A <see cref="Task"/> that represents the asynchronous operation. The task completes when all scenes are loaded.</returns>
-        public async WorldShaperTask EditorLoad(AreaHandle handle, bool loadPersistentScenes = false, bool unloadUnusedAssets = false)
+        public async WorldShaperTask EditorLoad(AreaHandle handle, bool loadPersistentScenes = false, bool unloadUnusedAssets = false, CancellationToken token = default)
         {
             // Start a background progress operation to provide feedback to the user during the loading process
             int progressId = BackgroundProgress.Start("Loading Area...");
@@ -1416,7 +1418,7 @@ namespace WorldShaper.Editor
             BackgroundProgress.Report(progressId, 1f, "Loading Complete");
 
             // Delay to avoid tight loop
-            await WorldShaperTask.Delay(100);
+            await WorldShaperTask.Delay(100, token);
 
             // Unload unused assets if specified
             if (unloadUnusedAssets) await Resources.UnloadUnusedAssets();

@@ -1,16 +1,12 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.AddressableAssets;
+using WorldShaper.Threading.Tasks;
 using Eflatun.SceneReference;
-
-#if WORLDSHAPER_HAS_UNITASK
-using TaskType = Cysharp.Threading.Tasks.UniTask;
-#else
-using TaskType = System.Threading.Tasks.Task;
-#endif
 
 namespace WorldShaper
 {
@@ -119,14 +115,15 @@ namespace WorldShaper
         /// <param name="reloadActiveScene">A boolean value indicating whether to reload the active scene if it is already loaded as part of the active area handle. The default value is <see langword="false"/>.</param>
         /// <param name="reloadAdditiveScenes">A boolean value indicating whether to reload additive scenes that are already loaded as part of the active area handle. The default value is <see langword="false"/>.</param>
         /// <param name="unloadUnusedAssets">A boolean value indicating whether to unload unused assets after unloading scenes. The default value is <see langword="false"/>.</param>
-        /// <returns>A <see cref="TaskType"/> that represents the asynchronous operation. The task completes when all scenes are loaded.</returns>
-        public static async TaskType LoadAreas(AreaHandle handle, IProgress<float> progress, bool reloadActiveScene = false, bool reloadAdditiveScenes = false, bool unloadUnusedAssets = false)
+        /// <param name="token">A cancellation token that can be used to cancel the load operation. The default value is <see langword="default"/>.</param>
+        /// <returns>A <see cref="WorldShaperTask"/> that represents the asynchronous operation. The task completes when all scenes are loaded.</returns>
+        public static async WorldShaperTask LoadAreas(AreaHandle handle, IProgress<float> progress, bool reloadActiveScene = false, bool reloadAdditiveScenes = false, bool unloadUnusedAssets = false, CancellationToken token = default)
         {
             // Set the active area handle to the provided group
             ActiveAreaHandle = handle;
 
             // Unload all scenes that are not part of the active area handle
-            await UnloadAreas(reloadAdditiveScenes, unloadUnusedAssets);
+            await UnloadAreas(reloadAdditiveScenes, unloadUnusedAssets, token);
 
             // Invoke the OnAreaLoadingStarted event
             OnAreaLoadingStarted.Invoke();
@@ -178,7 +175,7 @@ namespace WorldShaper
                 progress?.Report((operationGroup.Progress + handleGroup.Progress) / 2);
 
                 // Delay to avoid tight loop
-                await TaskType.Delay(100);
+                await WorldShaperTask.Delay(100, token);
             }
 
             // Get the active scene from the area handle by its type
@@ -214,8 +211,9 @@ namespace WorldShaper
         /// </remarks>
         /// <param name="reloadAdditiveScenes">A boolean value indicating whether to reload additive scenes after unloading. The default value is <see langword="false"/>.</param>
         /// <param name="unloadUnusedAssets">A boolean value indicating whether to unload unused assets after unloading scenes. The default value is <see langword="false"/>.</param>
-        /// <returns>A <see cref="TaskType"/> that represents the asynchronous operation.</returns>
-        public static async TaskType UnloadAreas(bool reloadAdditiveScenes = false, bool unloadUnusedAssets = false)
+        /// <param name="token">A cancellation token that can be used to cancel the unload operation. The default value is <see langword="default"/>.</param>
+        /// <returns>A <see cref="WorldShaperTask"/> that represents the asynchronous operation.</returns>
+        public static async WorldShaperTask UnloadAreas(bool reloadAdditiveScenes = false, bool unloadUnusedAssets = false, CancellationToken token = default)
         {
             // Invoke the OnAreaUnloadingStarted event
             OnAreaUnloadingStarted.Invoke();
@@ -287,7 +285,7 @@ namespace WorldShaper
             handleGroup.Handles.Clear();
 
             // Wait until all AsyncOperations in the group are done, if not, delay
-            while (!operationGroup.IsDone) await TaskType.Delay(100);
+            while (!operationGroup.IsDone) await WorldShaperTask.Delay(100, token);
 
             // Invoke the OnAreaUnloaded event
             OnAreaUnloaded.Invoke();
@@ -302,8 +300,8 @@ namespace WorldShaper
         /// <remarks>If there is no active area handle, the method completes without performing any
         /// operation.</remarks>
         /// <param name="unloadUnusedAssets">Indicates whether unused assets should be unloaded during the reload process. Set to <see langword="true"/> to release unused assets; otherwise, <see langword="false"/>.</param>
-        /// <returns>A <see cref="TaskType"/> that represents the asynchronous reload operation.</returns>
-        public static async TaskType ReloadAreas(bool unloadUnusedAssets = false)
+        /// <returns>A <see cref="WorldShaperTask"/> that represents the asynchronous reload operation.</returns>
+        public static async WorldShaperTask ReloadAreas(bool unloadUnusedAssets = false, CancellationToken token = default)
         {
             // Check if there is an active area handle, if not, return
             if (ActiveAreaHandle == null) return;
@@ -312,7 +310,7 @@ namespace WorldShaper
             await UnloadAreas(true, unloadUnusedAssets);
 
             // Load the active area handle again
-            await LoadAreas(ActiveAreaHandle, null, true, true, unloadUnusedAssets);
+            await LoadAreas(ActiveAreaHandle, null, true, true, unloadUnusedAssets, token);
         }
 
         /// <summary>

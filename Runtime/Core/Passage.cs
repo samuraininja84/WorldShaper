@@ -1,3 +1,4 @@
+using System.Threading;
 using System.Collections.Generic;
 using UnityEngine;
 using WorldShaper.Threading.Tasks;
@@ -26,7 +27,7 @@ namespace WorldShaper
 
         public override void SetActive(bool status) => canInteract = status;
 
-        public async override WorldShaperTask Initialize()
+        public async override WorldShaperTask Initialize(CancellationToken token = default)
         {
             // Check if there are no methods to initialize
             if (onInitializeMethods == null || onInitializeMethods.Count == 0)
@@ -42,11 +43,11 @@ namespace WorldShaper
             foreach (var method in onInitializeMethods)
             {
                 // Await each method's OnInitialize if it has a value
-                if (method.HasValue) await method.Value.OnInitialize();
+                if (method.HasValue) await method.Value.OnInitialize(token);
             }
         }
 
-        public async override WorldShaperTask Activate()
+        public async override WorldShaperTask Activate(CancellationToken token = default)
         {
             // Ensure the target reference is valid
             target.FindIfNull();
@@ -68,11 +69,11 @@ namespace WorldShaper
             foreach (var method in onActivateMethods)
             {
                 // Await each method's OnActivate if it has a value
-                if (method.HasValue) await method.Value.OnActivate();
+                if (method.HasValue) await method.Value.OnActivate(token);
             }
         }
 
-        public async override WorldShaperTask Enter()
+        public async override WorldShaperTask Enter(CancellationToken token = default)
         {
             // Check if there are no methods to enter
             if (onEnterMethods == null || onEnterMethods.Count == 0)
@@ -88,11 +89,11 @@ namespace WorldShaper
             foreach (var method in onEnterMethods)
             {
                 // Await each method's OnEnter if it has a value
-                if (method.HasValue) await method.Value.OnEnter();
+                if (method.HasValue) await method.Value.OnEnter(token);
             }
         }
 
-        public async override WorldShaperTask Exit()
+        public async override WorldShaperTask Exit(CancellationToken token = default)
         {
             // Check if there are no methods to exit
             if (onExitMethods == null || onExitMethods.Count == 0)
@@ -108,29 +109,17 @@ namespace WorldShaper
             foreach (var method in onExitMethods)
             {
                 // Await each method's OnExit if it has a value
-                if (method.HasValue) await method.Value.OnExit();
+                if (method.HasValue) await method.Value.OnExit(token);
             }
         }
 
-        public override void AddInitializeBehaviour(IInitializeBehaviour behaviour)
-        {
-            onInitializeMethods.Add(InterfaceReference<IInitializeBehaviour>.FromValue(behaviour));
-        }
+        public override void AddInitializeBehaviour(IInitializeBehaviour behaviour) => onInitializeMethods.Add(InterfaceReference<IInitializeBehaviour>.FromValue(behaviour));
 
-        public override void AddActivateBehaviour(IActivateBehaviour behaviour)
-        {
-            onActivateMethods.Add(InterfaceReference<IActivateBehaviour>.FromValue(behaviour));
-        }
+        public override void AddActivateBehaviour(IActivateBehaviour behaviour) => onActivateMethods.Add(InterfaceReference<IActivateBehaviour>.FromValue(behaviour));
 
-        public override void AddEnterBehaviour(IEnterBehaviour behaviour)
-        {
-            onEnterMethods.Add(InterfaceReference<IEnterBehaviour>.FromValue(behaviour));
-        }
+        public override void AddEnterBehaviour(IEnterBehaviour behaviour) => onEnterMethods.Add(InterfaceReference<IEnterBehaviour>.FromValue(behaviour));
 
-        public override void AddExitBehaviour(IExitBehaviour behaviour)
-        {
-            onExitMethods.Add(InterfaceReference<IExitBehaviour>.FromValue(behaviour));
-        }
+        public override void AddExitBehaviour(IExitBehaviour behaviour) => onExitMethods.Add(InterfaceReference<IExitBehaviour>.FromValue(behaviour));
 
         public override Vector3 GetPosition() => transform.position + positionOffset;
 

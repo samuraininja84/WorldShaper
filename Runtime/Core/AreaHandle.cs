@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Collections.Generic;
 using UnityEngine;
 using Eflatun.SceneReference;
@@ -37,7 +38,23 @@ namespace WorldShaper
 
         public bool IsValid => activeScene.UnsafeReason == SceneReferenceUnsafeReason.None;
 
-        public async void LoadArea(int connectionIndex = -1)
+        public async void LoadArea(CancellationToken token = default)
+        {
+            // Validate the active scene reference before attempting to load the area
+            if (!IsValid)
+            {
+                // Log an error message indicating that the area cannot be loaded due to an invalid active scene reference
+                Debug.LogError($"Cannot load area: {name} has an invalid active scene reference.");
+
+                // Return early to prevent attempting to load an invalid scene
+                return;
+            }
+
+            // If the area handle is valid, proceed to switch to the area represented by this AreaHandle
+            await Transistor.SwitchToArea(this, token);
+        }
+
+        public async void LoadArea(int connectionIndex = -1, CancellationToken token = default)
         {
             // Validate the active scene reference before attempting to load the area
             if (!IsValid)
@@ -50,8 +67,8 @@ namespace WorldShaper
             }
 
             // If a valid connection index is provided, attempt to switch to the area associated with that connection; otherwise, switch to the area represented by this AreaHandle
-            if (connectionIndex >= 0) await Transistor.SwitchToArea(Name, connectionIndex);
-            else await Transistor.SwitchToArea(this);
+            if (connectionIndex >= 0) await Transistor.SwitchToArea(Name, connectionIndex, token);
+            else await Transistor.SwitchToArea(this, token);
         }
 
         #region Scene Reference Retrieval Methods
