@@ -9,7 +9,6 @@ using BackgroundProgress = UnityEditor.Progress;
 using Scene = UnityEngine.SceneManagement.Scene;
 using SceneManager = UnityEngine.SceneManagement.SceneManager;
 
-
 namespace WorldShaper.Editor
 {
     public class WorldTravelerWindow : EditorWindow
@@ -767,14 +766,14 @@ namespace WorldShaper.Editor
             // Define a method to filter connections based on the search string
             bool Filtered(Connection connection) => !string.IsNullOrEmpty(searchString) && !connection.connectionName.ToLower().Contains(searchString.ToLower());
 
-            // Create a ReorderableList for the connections property, temporarily disabling the add and remove buttons because the seem to be causing issues with the serialized object and the connections list not updating correctly
+            // Create a ReorderableList for the connections property
             connectionsList = new ReorderableList(serializedObject, connectionsProperty, true, true, displayAddButton: true, displayRemoveButton: true)
             {
                 // Define how the header of the list should be drawn
                 drawHeaderCallback = rect => EditorGUI.LabelField(new Rect(rect.x, rect.y, rect.width, EditorGUIUtility.singleLineHeight), "Connections"),
 
                 // Define what happens when the add button is clicked
-                onAddCallback = (ReorderableList l) =>
+                onAddCallback = l =>
                 {
                     // Create a new Connection ScriptableObject
                     handle.CreateConnection();
@@ -787,7 +786,7 @@ namespace WorldShaper.Editor
                 },
 
                 // Define what happens when the remove button is clicked
-                onRemoveCallback = (ReorderableList l) =>
+                onRemoveCallback = l =>
                 {
                     // Record the removal of the selected connection for undo functionality
                     Undo.RecordObject(handle, "Removed Connection At Index " + l.index);
@@ -812,7 +811,7 @@ namespace WorldShaper.Editor
                 },
 
                 // Define what happens when the list is reordered
-                onReorderCallback = (ReorderableList l) =>
+                onReorderCallback = l =>
                 {
                     // Record the reordering of the connections list for undo functionality
                     Undo.RecordObject(handle, "Reordered Connections");
@@ -828,7 +827,7 @@ namespace WorldShaper.Editor
                 },
 
                 // Dynamically calculate the height of each element based on its properties
-                elementHeightCallback = (int index) =>
+                elementHeightCallback = index =>
                 {
                     // Get the connection at the current index
                     var connection = handle.connections[index];
@@ -837,7 +836,7 @@ namespace WorldShaper.Editor
                     if (connection == null) return EditorGUIUtility.singleLineHeight;
 
                     // Skip connections that do not match the search string, if a search string is provided
-                    if (Filtered(connection)) return EditorGUIUtility.singleLineHeight + 5;
+                    if (Filtered(connection)) return EditorGUIUtility.singleLineHeight;
 
                     // Check if the connection is closed
                     bool connectionClosed = connection.Closed();
