@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEditor;
 using UnityEditorInternal;
 using UnityEditor.SceneManagement;
-using Task = System.Threading.Tasks.Task;
+using WorldShaper.Threading.Tasks;
 using BackgroundProgress = UnityEditor.Progress;
 using Scene = UnityEngine.SceneManagement.Scene;
 using SceneManager = UnityEngine.SceneManagement.SceneManager;
@@ -1347,7 +1347,7 @@ namespace WorldShaper.Editor
         /// <param name="handle">The <see cref="AreaHandle"/> representing the group of scenes to load.</param>
         /// <param name="unloadUnusedAssets">A boolean value indicating whether to unload unused assets after unloading scenes. The default value is <see langword="false"/>.</param>
         /// <returns>A <see cref="Task"/> that represents the asynchronous operation. The task completes when all scenes are loaded.</returns>
-        public async Task EditorLoad(AreaHandle handle, bool loadPersistentScenes = false, bool unloadUnusedAssets = false)
+        public async WorldShaperTask EditorLoad(AreaHandle handle, bool loadPersistentScenes = false, bool unloadUnusedAssets = false)
         {
             // Start a background progress operation to provide feedback to the user during the loading process
             int progressId = BackgroundProgress.Start("Loading Area...");
@@ -1416,7 +1416,7 @@ namespace WorldShaper.Editor
             BackgroundProgress.Report(progressId, 1f, "Loading Complete");
 
             // Delay to avoid tight loop
-            await Task.Delay(100);
+            await WorldShaperTask.Delay(100);
 
             // Unload unused assets if specified
             if (unloadUnusedAssets) await Resources.UnloadUnusedAssets();
