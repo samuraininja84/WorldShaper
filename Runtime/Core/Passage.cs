@@ -1,6 +1,12 @@
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using UnityEngine;
+
+#if WORLDSHAPER_HAS_UNITASK
+using TaskType = Cysharp.Threading.Tasks.UniTask;
+#else
+using TaskType = System.Threading.Tasks.Task;
+#endif
+
 
 namespace WorldShaper
 {
@@ -26,13 +32,13 @@ namespace WorldShaper
 
         public override void SetActive(bool status) => canInteract = status;
 
-        public async override Task Initialize()
+        public async override TaskType Initialize()
         {
             // Check if there are no methods to initialize
             if (onInitializeMethods == null || onInitializeMethods.Count == 0)
             {
                 // Return a completed task
-                await Task.CompletedTask;
+                await TaskType.CompletedTask;
 
                 // No methods to initialize, return early
                 return;
@@ -46,7 +52,7 @@ namespace WorldShaper
             }
         }
 
-        public async override Task Activate()
+        public async override TaskType Activate()
         {
             // Ensure the target reference is valid
             target.FindIfNull();
@@ -58,7 +64,7 @@ namespace WorldShaper
             if (onActivateMethods == null || onActivateMethods.Count == 0)
             {
                 // Return a completed task
-                await Task.CompletedTask;
+                await TaskType.CompletedTask;
 
                 // No methods to activate, return early
                 return;
@@ -72,13 +78,13 @@ namespace WorldShaper
             }
         }
 
-        public async override Task Enter()
+        public async override TaskType Enter()
         {
             // Check if there are no methods to enter
             if (onEnterMethods == null || onEnterMethods.Count == 0)
             {
                 // Return a completed task
-                await Task.CompletedTask;
+                await TaskType.CompletedTask;
 
                 // No methods to enter, return early
                 return;
@@ -92,13 +98,13 @@ namespace WorldShaper
             }
         }
 
-        public async override Task Exit()
+        public async override TaskType Exit()
         {
             // Check if there are no methods to exit
             if (onExitMethods == null || onExitMethods.Count == 0)
             {
                 // Return a completed task
-                await Task.CompletedTask;
+                await TaskType.CompletedTask;
 
                 // No methods to exit, return early
                 return;

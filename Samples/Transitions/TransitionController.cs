@@ -1,6 +1,11 @@
-using System.Threading.Tasks;
 using System.Collections.Generic;
 using UnityEngine;
+
+#if WORLDSHAPER_HAS_UNITASK
+using TaskType = Cysharp.Threading.Tasks.UniTask;
+#else
+using TaskType = System.Threading.Tasks.Task;
+#endif
 
 namespace WorldShaper.Samples
 {
@@ -45,7 +50,7 @@ namespace WorldShaper.Samples
             }
         }
 
-        public virtual async Task AnimateTransitionIn(bool realTime = false)
+        public virtual async TaskType AnimateTransitionIn(bool realTime = false)
         {
             // Set the in transition state to true before starting the in transition
             InTransition.SetTransitionState(true);
@@ -67,7 +72,7 @@ namespace WorldShaper.Samples
             await InTransition.AnimateTransitionIn(realTime);
         }
 
-        public virtual async Task AnimateTransitionOut(bool realTime = false)
+        public virtual async TaskType AnimateTransitionOut(bool realTime = false)
         {
             // Set the in transition state to false before starting the out transition
             InTransition.SetTransitionState(false);

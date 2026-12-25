@@ -3,7 +3,8 @@
     "rootNamespace": "WorldShaper",
     "references": [
         "GUID:8f53c8c02acef5e42bd74f953fb349e8",
-        "GUID:caca889fed6088d40b22c2d7e2909c31"
+        "GUID:caca889fed6088d40b22c2d7e2909c31",
+        "GUID:f51ebe6a0ceec4240a699833d6309b23"
     ],
     "includePlatforms": [
         "Editor"
@@ -14,6 +15,12 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.cysharp.unitask",
+            "expression": "2.0.0",
+            "define": "WORLDSHAPER_HAS_UNITASK"
+        }
+    ],
     "noEngineReferences": false
 }

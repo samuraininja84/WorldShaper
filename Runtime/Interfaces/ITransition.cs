@@ -1,12 +1,16 @@
-using System.Threading.Tasks;
+#if WORLDSHAPER_HAS_UNITASK
+using TaskType = Cysharp.Threading.Tasks.UniTask;
+#else
+using TaskType = System.Threading.Tasks.Task;
+#endif
 
 namespace WorldShaper
 {
     public interface ITransition 
     {
-        Task AnimateTransitionIn(bool realTime = false);
+        TaskType AnimateTransitionIn(bool realTime = false);
 
-        Task AnimateTransitionOut(bool realTime = false);
+        TaskType AnimateTransitionOut(bool realTime = false);
 
         void SetTransitionState(bool status);
 

@@ -1,5 +1,10 @@
-using System.Threading.Tasks;
 using UnityEngine;
+
+#if WORLDSHAPER_HAS_UNITASK
+using TaskType = Cysharp.Threading.Tasks.UniTask;
+#else
+using TaskType = System.Threading.Tasks.Task;
+#endif
 
 namespace WorldShaper
 {
@@ -32,7 +37,7 @@ namespace WorldShaper
         /// The method is asynchronous and may involve operations such as loading data or establishing connections.
         /// </remarks>
         /// <returns>A <see cref="Task"/> representing the asynchronous initialization operation.</returns>
-        Task Initialize();
+        TaskType Initialize();
 
         /// <summary>
         /// Activates the current instance, enabling it to perform its intended operations.
@@ -42,7 +47,7 @@ namespace WorldShaper
         /// The activation process is asynchronous and should be awaited to ensure completion.
         /// </remarks>
         /// <returns>A <see cref="Task"/> representing the asynchronous activation operation.</returns>
-        Task Activate();
+        TaskType Activate();
 
         /// <summary>
         /// Executes logic when entering a specific <see cref="ILocationPointer"/>.
@@ -52,7 +57,7 @@ namespace WorldShaper
         /// Override this method to define custom behavior that should execute upon entering the <see cref="ILocationPointer"/>.
         /// </remarks>
         /// <returns>A <see cref="Task"/> that represents the asynchronous operation. The task completes when the entry logic has finished executing.</returns>
-        Task Enter();
+        TaskType Enter();
 
         /// <summary>
         /// Executes logic when exiting a specific <see cref="ILocationPointer"/>.
@@ -61,7 +66,7 @@ namespace WorldShaper
         /// This method is typically invoked automatically by the <see cref="ILocationPointer"/> when the behavior is deactivated.
         /// Override this method to define custom behavior that should execute upon exiting the <see cref="ILocationPointer"/>.
         /// <returns>A <see cref="Task"/> that represents the asynchronous operation. The task completes when the exit logic has finished executing.</returns>
-        Task Exit();
+        TaskType Exit();
 
         /// <summary>
         /// Retrieves the current position of the connectable object in the world space.

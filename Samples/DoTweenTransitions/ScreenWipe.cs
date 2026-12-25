@@ -1,7 +1,12 @@
-using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
 using DG.Tweening;
+
+#if WORLDSHAPER_HAS_UNITASK
+using TaskType = Cysharp.Threading.Tasks.UniTask;
+#else
+using TaskType = System.Threading.Tasks.Task;
+#endif
 
 namespace WorldShaper.Samples.Transitions
 {
@@ -12,7 +17,7 @@ namespace WorldShaper.Samples.Transitions
         public Image image;
         public float duration = 1f;
 
-        public override async Task AnimateTransitionIn(bool realTime = false)
+        public override async TaskType AnimateTransitionIn(bool realTime = false)
         {
             // If the animation is already running, exit early
             if (animatingIn) return;
@@ -54,7 +59,7 @@ namespace WorldShaper.Samples.Transitions
             OnTransitionIn?.Invoke();
         }
 
-        public override async Task AnimateTransitionOut(bool realTime = false)
+        public override async TaskType AnimateTransitionOut(bool realTime = false)
         {
             // If the animation is already running, exit early
             if (animatingOut) return;

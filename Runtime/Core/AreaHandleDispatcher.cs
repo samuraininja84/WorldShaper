@@ -1,11 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.AddressableAssets;
 using Eflatun.SceneReference;
+
+#if WORLDSHAPER_HAS_UNITASK
+using TaskType = Cysharp.Threading.Tasks.UniTask;
+#else
+using TaskType = System.Threading.Tasks.Task;
+#endif
 
 namespace WorldShaper
 {
@@ -114,8 +119,8 @@ namespace WorldShaper
         /// <param name="reloadActiveScene">A boolean value indicating whether to reload the active scene if it is already loaded as part of the active area handle. The default value is <see langword="false"/>.</param>
         /// <param name="reloadAdditiveScenes">A boolean value indicating whether to reload additive scenes that are already loaded as part of the active area handle. The default value is <see langword="false"/>.</param>
         /// <param name="unloadUnusedAssets">A boolean value indicating whether to unload unused assets after unloading scenes. The default value is <see langword="false"/>.</param>
-        /// <returns>A <see cref="Task"/> that represents the asynchronous operation. The task completes when all scenes are loaded.</returns>
-        public static async Task LoadAreas(AreaHandle handle, IProgress<float> progress, bool reloadActiveScene = false, bool reloadAdditiveScenes = false, bool unloadUnusedAssets = false)
+        /// <returns>A <see cref="TaskType"/> that represents the asynchronous operation. The task completes when all scenes are loaded.</returns>
+        public static async TaskType LoadAreas(AreaHandle handle, IProgress<float> progress, bool reloadActiveScene = false, bool reloadAdditiveScenes = false, bool unloadUnusedAssets = false)
         {
             // Set the active area handle to the provided group
             ActiveAreaHandle = handle;
@@ -173,7 +178,7 @@ namespace WorldShaper
                 progress?.Report((operationGroup.Progress + handleGroup.Progress) / 2);
 
                 // Delay to avoid tight loop
-                await Task.Delay(100);
+                await TaskType.Delay(100);
             }
 
             // Get the active scene from the area handle by its type
@@ -209,8 +214,8 @@ namespace WorldShaper
         /// </remarks>
         /// <param name="reloadAdditiveScenes">A boolean value indicating whether to reload additive scenes after unloading. The default value is <see langword="false"/>.</param>
         /// <param name="unloadUnusedAssets">A boolean value indicating whether to unload unused assets after unloading scenes. The default value is <see langword="false"/>.</param>
-        /// <returns>A <see cref="Task"/> that represents the asynchronous operation.</returns>
-        public static async Task UnloadAreas(bool reloadAdditiveScenes = false, bool unloadUnusedAssets = false)
+        /// <returns>A <see cref="TaskType"/> that represents the asynchronous operation.</returns>
+        public static async TaskType UnloadAreas(bool reloadAdditiveScenes = false, bool unloadUnusedAssets = false)
         {
             // Invoke the OnAreaUnloadingStarted event
             OnAreaUnloadingStarted.Invoke();
@@ -282,7 +287,7 @@ namespace WorldShaper
             handleGroup.Handles.Clear();
 
             // Wait until all AsyncOperations in the group are done, if not, delay
-            while (!operationGroup.IsDone) await Task.Delay(100);
+            while (!operationGroup.IsDone) await TaskType.Delay(100);
 
             // Invoke the OnAreaUnloaded event
             OnAreaUnloaded.Invoke();
@@ -297,8 +302,8 @@ namespace WorldShaper
         /// <remarks>If there is no active area handle, the method completes without performing any
         /// operation.</remarks>
         /// <param name="unloadUnusedAssets">Indicates whether unused assets should be unloaded during the reload process. Set to <see langword="true"/> to release unused assets; otherwise, <see langword="false"/>.</param>
-        /// <returns>A task that represents the asynchronous reload operation.</returns>
-        public static async Task ReloadAreas(bool unloadUnusedAssets = false)
+        /// <returns>A <see cref="TaskType"/> that represents the asynchronous reload operation.</returns>
+        public static async TaskType ReloadAreas(bool unloadUnusedAssets = false)
         {
             // Check if there is an active area handle, if not, return
             if (ActiveAreaHandle == null) return;

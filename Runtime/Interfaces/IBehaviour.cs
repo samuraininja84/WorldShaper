@@ -1,4 +1,10 @@
-using System.Threading.Tasks;
+#if WORLDSHAPER_HAS_UNITASK
+using TaskType = Cysharp.Threading.Tasks.UniTask;
+using BoolTask = Cysharp.Threading.Tasks.UniTask<bool>;
+#else
+using TaskType = System.Threading.Tasks.Task;
+using BoolTask = System.Threading.Tasks.Task<bool>;
+#endif
 
 namespace WorldShaper
 {
@@ -12,7 +18,7 @@ namespace WorldShaper
         /// </summary>
         /// <param name="status">A boolean value representing the status to evaluate.</param>
         /// <returns><see langword="true"/> if the specified status is active; otherwise, <see langword="false"/>.</returns>
-        virtual Task<bool> IsActive(bool status) => Task.FromResult(status);
+        virtual BoolTask IsActive(bool status) => TaskType.FromResult(status);
     }
 
     public interface IInitializeBehaviour : IBehaviour
@@ -24,8 +30,8 @@ namespace WorldShaper
         /// This method is intended to be overridden in a derived class to provide custom initialization logic. 
         /// The base implementation does nothing and completes immediately.
         /// </remarks>
-        /// <returns>A <see cref="Task"/> that represents the asynchronous operation.</returns>
-        Task OnInitialize();
+        /// <returns>A <see cref="TaskType"/> that represents the asynchronous operation.</returns>
+        TaskType OnInitialize();
     }
 
     public interface IActivateBehaviour : IBehaviour
@@ -34,8 +40,8 @@ namespace WorldShaper
         /// Executes activation logic for the derived class. Limited to the <see cref="ILocationPointer"/> that is being entered from.
         /// </summary>
         /// <remarks>The default implementation completes immediately. Override this method in a derived class to provide custom activation logic.</remarks>
-        /// <returns>A <see cref="Task"/> that represents the asynchronous operation.</returns>
-        Task OnActivate();
+        /// <returns>A <see cref="TaskType"/> that represents the asynchronous operation.</returns>
+        TaskType OnActivate();
     }
 
     public interface IEnterBehaviour : IBehaviour
@@ -47,8 +53,8 @@ namespace WorldShaper
         /// This method is typically invoked automatically by the <see cref="ILocationPointer"/> when the behavior is activated.
         /// Override this method to define custom behavior that should execute upon entering the <see cref="ILocationPointer"/>.
         /// </remarks>
-        /// <returns>A <see cref="Task"/> that represents the asynchronous operation. The task completes when the entry logic has finished executing.</returns>
-        Task OnEnter();
+        /// <returns>A <see cref="TaskType"/> that represents the asynchronous operation. The <see cref="TaskType"/> completes when the entry logic has finished executing.</returns>
+        TaskType OnEnter();
     }
 
     public interface IExitBehaviour : IBehaviour
@@ -60,7 +66,7 @@ namespace WorldShaper
         /// This method is typically invoked automatically by the <see cref="ILocationPointer"/> when the behavior is deactivated.
         /// Override this method to define custom behavior that should execute upon exiting the <see cref="ILocationPointer"/>.
         /// </remarks>
-        /// <returns>A <see cref="Task"/> that represents the asynchronous operation. The task completes when the exit logic has finished executing.</returns>
-        Task OnExit();
+        /// <returns>A <see cref="TaskType"/> that represents the asynchronous operation. The <see cref="TaskType"/> completes when the exit logic has finished executing.</returns>
+        TaskType OnExit();
     }
 }

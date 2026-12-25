@@ -1,17 +1,25 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace WorldShaper
 {
     public static class CoroutineExtensions
     {
+#if WORLDSHAPER_HAS_UNITASK
+        /// <summary>
+        /// Converts a coroutine enumerator to a UniTask.
+        /// </summary>
+        /// <param name="enumerator">The enumerator to convert.</param>
+        /// <returns>A UniTask that completes when the enumerator finishes.</returns>
+        public static Cysharp.Threading.Tasks.UniTask ToTask(this IEnumerator enumerator) => enumerator.AsCompletedUniTask();
+#else
         /// <summary>
         /// Converts an IEnumerator to a Task.
         /// </summary>
         /// <param name="enumerator">The IEnumerator to convert.</param>
         /// <returns>A Task that completes when the IEnumerator finishes.</returns>
-        public static Task ToTask(this IEnumerator enumerator) => enumerator.AsCompletedTask();
+        public static System.Threading.Tasks.Task ToTask(this IEnumerator enumerator) => enumerator.AsCompletedTask();
+#endif
 
         /// <summary>
         /// Combines multiple enumerators into a single enumerator that iterates through all elements sequentially.

@@ -1,6 +1,11 @@
-using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+
+#if WORLDSHAPER_HAS_UNITASK
+using TaskType = Cysharp.Threading.Tasks.UniTask;
+#else
+using TaskType = System.Threading.Tasks.Task;
+#endif
 
 namespace WorldShaper
 {
@@ -25,7 +30,7 @@ namespace WorldShaper
         /// It ensures that all persistent scenes are loaded asynchronously in additive mode, unless they are already loaded.
         /// </remarks>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        public static async Task Initialize()
+        public static async TaskType Initialize()
         {
             // Define a flag to track if all scenes are already loaded
             bool allScenesLoaded = true;

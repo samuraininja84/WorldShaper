@@ -1,8 +1,13 @@
 using System;
 using System.Linq;
-using System.Threading.Tasks;
 using System.Collections.Generic;
 using UnityEngine;
+
+#if WORLDSHAPER_HAS_UNITASK
+using TaskType = Cysharp.Threading.Tasks.UniTask;
+#else
+using TaskType = System.Threading.Tasks.Task;
+#endif
 
 namespace WorldShaper
 {
@@ -104,7 +109,7 @@ namespace WorldShaper
         /// </remarks>
         /// <param name="handle">The <see cref="AreaHandle"/> representing the area to initialize. Must contain valid connections.</param>
         /// <returns>A <see cref="Task"/> that represents the asynchronous operation.</returns>
-        public static async Task Intialize(AreaHandle handle)
+        public static async TaskType Intialize(AreaHandle handle)
         {
             // If the area handle for the loaded scene has no connections, log a debug message and return, ignoring the scene
             if (!handle.HasConnections())
@@ -134,7 +139,7 @@ namespace WorldShaper
         /// <param name="handle">The <see cref="AreaHandle"/> representing the area being entered. Must contain valid connections.</param>
         /// <param name="entryPoint">The entry point string to search for.</param>
         /// <returns>A <see cref="Task"/> that represents the asynchronous operation.</returns>
-        public static async Task OnActivate(AreaHandle handle, string entryPoint)
+        public static async TaskType OnActivate(AreaHandle handle, string entryPoint)
         {
             // If the area handle for the loaded scene has no connections ignore the scene for player relocation and return
             if (!handle.HasConnections()) return;
@@ -153,7 +158,7 @@ namespace WorldShaper
             }
 
             // Return a completed task if no matching location is found
-            await Task.CompletedTask;
+            await TaskType.CompletedTask;
         }
 
         /// <summary>
@@ -166,7 +171,7 @@ namespace WorldShaper
         /// <param name="handle">The <see cref="AreaHandle"/> representing the area being entered. Must contain valid connections.</param>
         /// <param name="entryPoint">The entry point string to search for.</param>
         /// <returns>A <see cref="Task"/> that represents the asynchronous operation.</returns>
-        public static async Task OnEnter(AreaHandle handle, string entryPoint)
+        public static async TaskType OnEnter(AreaHandle handle, string entryPoint)
         {
             // If the area handle for the loaded scene has no connections ignore the scene for player relocation and return
             if (!handle.HasConnections()) return;
@@ -185,7 +190,7 @@ namespace WorldShaper
             }
 
             // Return a completed task if no matching location is found
-            await Task.CompletedTask;
+            await TaskType.CompletedTask;
         }
 
         /// <summary>
@@ -203,7 +208,7 @@ namespace WorldShaper
         /// </remarks>
         /// <param name="transition">The <see cref="TransitionInfo"/> containing the area handle and transition settings.</param>
         /// <returns>A <see cref="Task"/> that represents the asynchronous operation.</returns>
-        public static async Task Execute(TransitionInfo transition)
+        public static async TaskType Execute(TransitionInfo transition)
         {
             // Store the area handle and transition settings from the TransitionInfo object
             var handle = transition.Area;
@@ -235,15 +240,15 @@ namespace WorldShaper
         /// Initiates the "transition in" animation for the current state.
         /// </summary>
         /// <param name="realTime">A value indicating whether the animation should be performed in real-time.  If <see langword="true"/>, the animation will respect real-time constraints; otherwise, it may use scaled time.</param>
-        /// <returns>A <see cref="Task"/> that represents the asynchronous operation. The task completes when the transition animation finishes.</returns>
-        public static Task TransitionIn(bool realTime = false) => controller.AnimateTransitionIn(realTime);
+        /// <returns>A <see cref="TaskType"/> that represents the asynchronous operation. The task completes when the transition animation finishes.</returns>
+        public static TaskType TransitionIn(bool realTime = false) => controller.AnimateTransitionIn(realTime);
 
         /// <summary>
         /// Initiates the transition-out animation.
         /// </summary>
         /// <param name="realTime">A value indicating whether the transition should be performed in real-time. If <see langword="true"/>, the transition respects real-time constraints; otherwise, it may use scaled time.</param>
-        /// <returns>A <see cref="Task"/> that represents the asynchronous operation of the transition-out animation.</returns>
-        public static Task TransitionOut(bool realTime = false) => controller.AnimateTransitionOut(realTime);
+        /// <returns>A <see cref="TaskType"/> that represents the asynchronous operation of the transition-out animation.</returns>
+        public static TaskType TransitionOut(bool realTime = false) => controller.AnimateTransitionOut(realTime);
 
         /// <summary>
         /// Sets the transition-in animation to be used during area transitions.
@@ -266,7 +271,7 @@ namespace WorldShaper
         /// </summary>
         /// <remarks>This method uses the provided <paramref name="connection"/> to determine the destination area and configures the necessary passage data before initiating the transition.</remarks>
         /// <param name="connection">The connection object that defines the destination area and associated metadata.</param>
-        public static async Task SwitchToDestination(Connection connection) => await TransitionTo(TransitionInfo.Builder.FromDestination(connection));
+        public static async TaskType SwitchToDestination(Connection connection) => await TransitionTo(TransitionInfo.Builder.FromDestination(connection));
 
         /// <summary>
         /// Switches the current scene to the specified area at the given connection index.
@@ -274,7 +279,7 @@ namespace WorldShaper
         /// <remarks>This method initiates a scene transition to the specified area. Ensure that the <paramref name="areaName"/> corresponds to a valid scene and that the connection index is within the valid range for the area's connections.</remarks>
         /// <param name="areaName">The name of the area to switch to. This must match the name of an existing scene.</param>
         /// <param name="connectionIndex">The index of the connection point to use when transitioning to the new area. Defaults to <see langword="0"/>.</param>
-        public static async Task SwitchToArea(string areaName, int connectionIndex = 0) => await TransitionTo(TransitionInfo.Builder.FromArea(WorldMap.GetArea(areaName).GetConnection(connectionIndex)));
+        public static async TaskType SwitchToArea(string areaName, int connectionIndex = 0) => await TransitionTo(TransitionInfo.Builder.FromArea(WorldMap.GetArea(areaName).GetConnection(connectionIndex)));
 
         /// <summary>
         /// Centralized method to handle area switching logic based around a given connection.
@@ -282,7 +287,7 @@ namespace WorldShaper
         /// <param name="connection">The connection object that defines the destination area and associated metadata.</param>
         /// <param name="useTransition">True to use transition animations; otherwise, false.</param>
         /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
-        public static async Task SwitchToArea(Connection connection) => await TransitionTo(TransitionInfo.Builder.FromArea(connection));
+        public static async TaskType SwitchToArea(Connection connection) => await TransitionTo(TransitionInfo.Builder.FromArea(connection));
 
         /// <summary>
         /// Performs an asynchronous transition to the specified area, including transition animations and event signaling.
@@ -294,20 +299,20 @@ namespace WorldShaper
         /// </remarks>
         /// <param name="area">The handle representing the target area to switch to. Cannot be null.</param>
         /// <returns>A task that represents the asynchronous operation. The task completes when the area transition and all related events are finished.</returns>
-        public static async Task SwitchToArea(AreaHandle area) => await TransitionTo(TransitionInfo.Builder.FromArea(area));
+        public static async TaskType SwitchToArea(AreaHandle area) => await TransitionTo(TransitionInfo.Builder.FromArea(area));
 
         /// <summary>
         /// Reloads the current area using the current transition information.
         /// </summary>
         /// <returns>A task that represents the asynchronous operation. The task completes when the area reload and all related events are finished.</returns>
-        public static async Task ReloadArea() => await TransitionTo(currentTransition);
+        public static async TaskType ReloadArea() => await TransitionTo(currentTransition);
 
         /// <summary>
         /// Transitions to the specified area using the provided transition information.
         /// </summary>
         /// <param name="transition">The transition information to use for the area transition.</param>
         /// <returns>A task representing the asynchronous operation.</returns>
-        public static async Task TransitionTo(TransitionInfo transition) 
+        public static async TaskType TransitionTo(TransitionInfo transition) 
         {
             // Store the current transition information for potential future use
             currentTransition = transition;
@@ -316,7 +321,7 @@ namespace WorldShaper
             OnTransitionStarted.Invoke();
 
             // Wait for the specified delay before loading the new area
-            if (transition.Delays.x > 0f) await Task.Delay(TimeSpan.FromSeconds(transition.Delays.x));
+            if (transition.Delays.x > 0f) await TaskType.Delay(TimeSpan.FromSeconds(transition.Delays.x));
 
             // If there isn't a transition in animation specified, skip the transition in step
             if (transition.TransitionIn != null)
@@ -332,7 +337,7 @@ namespace WorldShaper
             await Execute(transition);
 
             // Wait for the specified delay before loading the new area
-            if (transition.Delays.y > 0f) await Task.Delay(TimeSpan.FromSeconds(transition.Delays.y));
+            if (transition.Delays.y > 0f) await TaskType.Delay(TimeSpan.FromSeconds(transition.Delays.y));
 
             // If there isn't a transition out animation specified, skip the transition out step
             if (transition.TransitionOut != null)

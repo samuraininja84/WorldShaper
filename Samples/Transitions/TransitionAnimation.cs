@@ -2,6 +2,12 @@ using System;
 using System.Threading.Tasks;
 using UnityEngine;
 
+#if WORLDSHAPER_HAS_UNITASK
+using TaskType = Cysharp.Threading.Tasks.UniTask;
+#else
+using TaskType = System.Threading.Tasks.Task;
+#endif
+
 namespace WorldShaper.Samples
 {
     public abstract class TransitionAnimation : MonoBehaviour, ITransition
@@ -15,9 +21,9 @@ namespace WorldShaper.Samples
         public Action OnTransitionOut;
         public Action<bool> OnTransition;
 
-        public virtual async Task AnimateTransitionIn(bool realTime = false) { await Task.CompletedTask; }
+        public virtual async TaskType AnimateTransitionIn(bool realTime = false) { await Task.CompletedTask; }
 
-        public virtual async Task AnimateTransitionOut(bool realTime = false) { await Task.CompletedTask; }
+        public virtual async TaskType AnimateTransitionOut(bool realTime = false) { await Task.CompletedTask; }
 
         public virtual void SetTransitionState(bool status) { }
 

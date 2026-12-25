@@ -1,5 +1,10 @@
-using System.Threading.Tasks;
 using UnityEngine;
+
+#if WORLDSHAPER_HAS_UNITASK
+using TaskType = Cysharp.Threading.Tasks.UniTask;
+#else
+using TaskType = System.Threading.Tasks.Task;
+#endif
 
 namespace WorldShaper
 {
@@ -9,13 +14,13 @@ namespace WorldShaper
 
         public abstract void SetActive(bool status);
 
-        public virtual async Task Initialize() => await Task.CompletedTask;
+        public virtual async TaskType Initialize() => await TaskType.CompletedTask;
 
-        public virtual async Task Activate() => await Task.CompletedTask;
+        public virtual async TaskType Activate() => await TaskType.CompletedTask;
 
-        public virtual async Task Enter() => await Task.CompletedTask;
+        public virtual async TaskType Enter() => await TaskType.CompletedTask;
 
-        public virtual async Task Exit() => await Task.CompletedTask;
+        public virtual async TaskType Exit() => await TaskType.CompletedTask;
 
         public virtual void AddInitializeBehaviour(IInitializeBehaviour behaviour) { }
 
