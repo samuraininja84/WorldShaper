@@ -2,14 +2,25 @@ using System.Threading.Tasks;
 using UnityEngine;
 using DG.Tweening;
 
-namespace WorldShaper.Samples
+namespace WorldShaper.Samples.Transitions
 {
-    [AddComponentMenu("World Shaper/Transitions/Cross Fade")]
-    public class CrossFade : TransitionAnimation
+    [AddComponentMenu("World Shaper/Transitions/Directional Slide")]
+    public class DirectionalSlide : TransitionAnimation
     {
         [Header("UI Elements")]
-        public CanvasGroup transitionCanvasGroup;
+        public RectTransform rect;
+
+        [Header("Settings")]
+        public Vector2 startPosition;
+        public Vector2 endPosition;
         public float duration = 1f;
+        public bool adjust = false;
+
+        private void OnValidate()
+        {
+            // Adjust the anchored position to the start position if needed
+            if (rect != null && adjust) rect.anchoredPosition = startPosition;
+        }
 
         public override async Task AnimateTransitionIn(bool realTime = false)
         {
@@ -19,22 +30,22 @@ namespace WorldShaper.Samples
             // Set the animating in flag to true
             animatingIn = true;
 
-            // Set the alpha to 0
-            transitionCanvasGroup.alpha = 0f;
+            // Set the anchored position to the start position, if it's not already there
+            rect.anchoredPosition = startPosition;
 
-            // Fade the image towards 1
+            // Slide the image towards the start position
             if (realTime)
             {
-                // Update the alpha in real time, regardless of the time scale
-                var tweener = transitionCanvasGroup.DOFade(1f, duration).SetUpdate(true);
+                // Update the position in real time, regardless of the time scale
+                var tweener = rect.DOAnchorPos(endPosition, duration).SetUpdate(true);
 
                 // Await the completion of the tween
                 await tweener.AsyncWaitForCompletion();
             }
             else
             {
-                // Update the alpha in game time, respecting the time scale
-                var tweener = transitionCanvasGroup.DOFade(1f, duration);
+                // Update the position in game time, respecting the time scale
+                var tweener = rect.DOAnchorPos(endPosition, duration);
 
                 // Await the completion of the tween
                 await tweener.AsyncWaitForCompletion();
@@ -45,9 +56,6 @@ namespace WorldShaper.Samples
 
             // Invoke the transition in event
             OnTransitionIn?.Invoke();
-
-            // Return a completed task
-            await Task.CompletedTask;
         }
 
         public override async Task AnimateTransitionOut(bool realTime = false)
@@ -58,22 +66,22 @@ namespace WorldShaper.Samples
             // Set the animating out flag to true
             animatingOut = true;
 
-            // Set the alpha to 1
-            transitionCanvasGroup.alpha = 1f;
+            // Ensure the rect is at the end position before starting the slide out
+            rect.anchoredPosition = endPosition;
 
-            // Fade the image towards 0
+            // Slide the image towards the start position
             if (realTime)
             {
-                // Update the alpha in real time, regardless of the time scale
-                var tweener = transitionCanvasGroup.DOFade(0f, duration).SetUpdate(true);
+                // Update the position in real time, regardless of the time scale
+                var tweener = rect.DOAnchorPos(startPosition, duration).SetUpdate(true);
 
                 // Await the completion of the tween
                 await tweener.AsyncWaitForCompletion();
             }
             else
             {
-                // Update the alpha in game time, respecting the time scale
-                var tweener = transitionCanvasGroup.DOFade(0f, duration);
+                // Update the position in game time, respecting the time scale
+                var tweener = rect.DOAnchorPos(startPosition, duration);
 
                 // Await the completion of the tween
                 await tweener.AsyncWaitForCompletion();
@@ -86,7 +94,7 @@ namespace WorldShaper.Samples
             OnTransitionOut?.Invoke();
         }
 
-        public override void SetTransitionState(bool status) => transitionCanvasGroup.alpha = status ? 1f : 0f;
+        public override void SetTransitionState(bool status) => rect.anchoredPosition = status ? endPosition : startPosition;
 
         public override float GetDuration() => duration;
     }

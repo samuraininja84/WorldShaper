@@ -2,7 +2,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using DG.Tweening;
 
-namespace WorldShaper.Samples
+namespace WorldShaper.Samples.Transitions
 {
     [AddComponentMenu("World Shaper/Transitions/Letterbox")]
     public class Letterbox : TransitionAnimation

@@ -1,19 +1,53 @@
 {
-  "name": "com.samuraininja.worldshaper",
-  "version": "1.0.0",
-  "displayName": "World Shaper",
-  "description": "World Shaper is a tool that allows you to create and edit passages for a player to travel through.",
-  "unity": "2022.3",
-  "dependencies": {
-    "com.unity.textmeshpro": "2.0.0",
- },
- "keywords": [
-    "keyword1",
-    "keyword2",
-    "keyword3"
-  ],
-  "author": {
-    "name": "Samuraininja84",
-    "url": "https://github.com/samuaraininja"
-  }
+    "name": "com.samuraininja.worldshaper",
+    "displayName": "World Shaper",    
+    "author": {
+        "name": "Samuraininja84",
+        "url": "https://github.com/samuraininja84"
+    },
+    "keywords": [
+      "scene management",
+      "world building",
+      "world streaming",
+      "performance",
+      "unitask"
+    ],
+    "version": "0.7.1",
+    "unity": "2022.3",
+    "documentationUrl": "https://github.com/samuraininja84/WorldShaper/blob/main/README.md",
+    "changelogUrl": "https://github.com/samuraininja84/WorldShaper/blob/main/CHANGELOG.md",
+    "licensesUrl": "https://github.com/samuraininja84/WorldShaper/blob/main/LICENSE.md",
+    "description": "World Shaper is a tool that allows you to create and edit passages for a player to travel through.",
+    "dependencies": {
+      "com.unity.addressables": "1.21.1",
+      "com.unity.resource-manager": "1.2.2",
+      "com.eflatun.scene-reference": "1.0.0"
+    },
+    "samples": [
+    {
+        "displayName": "2D Passages",
+        "description": "A sample demonstrating 2D passages.",
+        "path": "Samples~/2DPassages"
+    },
+    {
+        "displayName": "3D Passages",
+        "description": "A sample demonstrating 3D passages.",
+        "path": "Samples~/3DPassages"
+    },
+    {   
+        "displayName": "Progress Bars",
+        "description": "A sample demonstrating progress bars.",
+        "path": "Samples~/ProgressBars"
+    },
+    {
+        "displayName": "Transitions",
+        "description": "A sample demonstrating a basic transition set up.",
+        "path": "Samples~/Transitions"
+    },
+    {
+        "displayName": "DoTween Transitions",
+        "description": "A sample demonstrating a multiple DoTween transitions set up. Requires Transitions Sample and DoTween package.",
+        "path": "Samples~/DoTweenTransitions"
+    }
+]
 }

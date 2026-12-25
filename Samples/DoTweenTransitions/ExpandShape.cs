@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using DG.Tweening;
 
-namespace WorldShaper.Samples
+namespace WorldShaper.Samples.Transitions
 {
     [AddComponentMenu("World Shaper/Transitions/Expand Shape")]
     public class ExpandShape : TransitionAnimation
