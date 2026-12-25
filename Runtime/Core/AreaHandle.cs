@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading;
 using System.Collections.Generic;
 using UnityEngine;
+using WorldShaper.Threading.Tasks;
 using Eflatun.SceneReference;
 
 #if UNITY_EDITOR
@@ -38,7 +39,9 @@ namespace WorldShaper
 
         public bool IsValid => activeScene.UnsafeReason == SceneReferenceUnsafeReason.None;
 
-        public async void LoadArea(CancellationToken token = default)
+        public async void LoadArea(CancellationToken token = default) => await LoadAreaAsTask(token);
+
+        public async WorldShaperTask LoadAreaAsTask(CancellationToken token = default)
         {
             // Validate the active scene reference before attempting to load the area
             if (!IsValid)
@@ -54,7 +57,9 @@ namespace WorldShaper
             await Transistor.SwitchToArea(this, token);
         }
 
-        public async void LoadArea(int connectionIndex = -1, CancellationToken token = default)
+        public async void LoadArea(int connectionIndex = -1, CancellationToken token = default) => await LoadAreaAsTask(connectionIndex, token);
+
+        public async WorldShaperTask LoadAreaAsTask(int connectionIndex = -1, CancellationToken token = default)
         {
             // Validate the active scene reference before attempting to load the area
             if (!IsValid)

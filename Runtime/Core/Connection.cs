@@ -1,5 +1,6 @@
 using System.Threading;
 using UnityEngine;
+using WorldShaper.Threading.Tasks;
 using Eflatun.SceneReference;
 
 #if UNITY_EDITOR
@@ -50,13 +51,17 @@ namespace WorldShaper
         /// Load the area associated with this connection.
         /// </summary>
         /// <param name="token">A cancellation token that can be used to cancel the load operation.</param>
-        public async void LoadArea(CancellationToken token = default) => await Transistor.SwitchToArea(this, token);
+        public async void LoadArea(CancellationToken token = default) => await LoadAreaAsTask(token);
+        
+        public async WorldShaperTask LoadAreaAsTask(CancellationToken token = default) => await Transistor.SwitchToArea(this, token);
 
         /// <summary>
         /// Loads the destination area associated with this connection.
         /// </summary>
         /// <param name="token">A cancellation token that can be used to cancel the load operation.</param>
-        public async void LoadDestination(CancellationToken token = default)
+        public async void LoadDestination(CancellationToken token = default) => await LoadDestinationAsTask(token);
+
+        public async WorldShaperTask LoadDestinationAsTask(CancellationToken token = default)
         {
             // Check if the connection type is closed
             if (connectionType == ConnectionType.Closed)

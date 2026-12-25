@@ -19,6 +19,8 @@ namespace WorldShaper.Editor
         private ReorderableList connectionsList;
         private List<bool> foldouts = new();
 
+        private CancellationTokenSource source = new();
+
         private AreaHandle currentArea;
         private int currentIndex = -1;
 
@@ -537,7 +539,7 @@ namespace WorldShaper.Editor
             EditorGUILayout.HelpBox("It is useful for menus, dead ends, inaccessible areas, or areas that have a static start location.", MessageType.None);
 
             // Get a button style for the impassable handle buttons
-            GUIStyle buttonStyle = new GUIStyle(EditorStyles.miniButton)
+            var buttonStyle = new GUIStyle(EditorStyles.miniButton)
             {
                 // Set the padding for the button
                 padding = new RectOffset(0, 0, 1, 1),
@@ -550,13 +552,20 @@ namespace WorldShaper.Editor
             void DrawLoadAreaButton(AreaHandle handle)
             {
                 // Display a button to load the area for the area handle
-                GUIContent loadContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("LoadArea")), $"Load the area for the {handleName} area");
+                var loadContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("LoadArea")), $"Load the area for the {handleName} area");
 
                 // Check if the handle is valid before allowing us to load the scene
                 if (!handle.IsValid) GUI.contentColor = InvalidColor;
 
                 // Draw a load area button to test loading the area for the impassable handle
-                if (GUILayout.Button(loadContent, buttonStyle)) LoadArea(handle, handleName);
+                if (GUILayout.Button(loadContent, buttonStyle))
+                {
+                    // If a transition is currently in progress, cancel it to avoid conflicts
+                    if (Transistor.IsTransitioning) CancelLoadTask();
+
+                    // Load the area for the impassable handle using the provided cancellation token
+                    LoadArea(handle, handleName, source.Token);
+                }
 
                 // Reset the color if the handle was marked it invalid
                 if (!handle.IsValid) GUI.contentColor = Color.white;
@@ -573,7 +582,7 @@ namespace WorldShaper.Editor
                 string tooltip = $"Clear all {connectionPlural} for this {handle.Name} area to ensure it is fully impassable and avoid issues.";
 
                 // Get the button content for the clear all connections button
-                GUIContent clearContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("ClearAll")), tooltip);
+                var clearContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("ClearAll")), tooltip);
 
                 // Construct the error message for the help box
                 string errorMessage = $"This Area Handle is marked as impassable but has {handle.connections.Count} {connectionPlural}. Please clear {subjectPlural} to avoid issues.";
@@ -622,7 +631,7 @@ namespace WorldShaper.Editor
             if (handle.HasAdditiveScenes() || handle.HasConnections())
             {
                 // Get a button style for the impassable handle buttons
-                GUIStyle buttonStyle = new GUIStyle(EditorStyles.miniButton)
+                var buttonStyle = new GUIStyle(EditorStyles.miniButton)
                 {
                     // Set the padding for the button
                     padding = new RectOffset(0, 0, 1, 1),
@@ -657,7 +666,7 @@ namespace WorldShaper.Editor
                     string tooltip = $"Clear all additive scenes for this {handleName} area to ensure it is fully persistent and avoid issues.";
 
                     // Get the button content for the clear all additive scenes button
-                    GUIContent clearContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("ClearAll")), tooltip);
+                    var clearContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("ClearAll")), tooltip);
 
                     // Draw a button to clear all additive scenes
                     if (GUILayout.Button(clearContent, buttonStyle)) handle.additiveScenes.Clear();
@@ -670,7 +679,7 @@ namespace WorldShaper.Editor
                     string tooltip = $"Clear all connections for this {handleName} area to ensure it is fully persistent and avoid issues.";
 
                     // Get the button content for the clear all connections button
-                    GUIContent clearContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("ClearAll")), tooltip);
+                    var clearContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("ClearAll")), tooltip);
 
                     // Draw the button to clear all connections
                     if (GUILayout.Button(clearContent, buttonStyle)) handle.ClearConnections();
@@ -718,7 +727,14 @@ namespace WorldShaper.Editor
             if (!handle.IsValid) GUI.contentColor = InvalidColor;
 
             // Draw a load area button to test loading the area for the impassable handle
-            if (GUILayout.Button(loadContent, buttonStyle)) LoadArea(handle, handleName);
+            if (GUILayout.Button(loadContent, buttonStyle))
+            {
+                // If a transition is currently in progress, cancel it to avoid conflicts
+                if (Transistor.IsTransitioning) CancelLoadTask();
+
+                // Load the area for the impassable handle using the provided cancellation token
+                LoadArea(handle, handleName, source.Token);
+            }
 
             // Reset the color if the handle was marked it invalid
             if (!handle.IsValid) GUI.contentColor = Color.white;
@@ -966,7 +982,14 @@ namespace WorldShaper.Editor
                     var loadRect = new Rect(rect.x + indent + elementWidth + spacing + buttonWidth + spacing, rect.y, buttonWidth, EditorGUIUtility.singleLineHeight);
 
                     // Draw a load area button to test loading the area for the impassable handle
-                    if (GUI.Button(loadRect, loadContent, buttonStyle)) LoadArea(handle, connection);
+                    if (GUI.Button(loadRect, loadContent, buttonStyle)) 
+                    {
+                        // If a transition is currently in progress, cancel it to avoid conflicts
+                        if (Transistor.IsTransitioning) CancelLoadTask();
+
+                        // Load the area for the impassable handle using the provided cancellation token
+                        LoadArea(handle, connection, source.Token);
+                    }
 
                     // Reset the color if the connection was marked it invalid
                     if (!connection.IsValid) GUI.contentColor = Color.white;
@@ -981,7 +1004,14 @@ namespace WorldShaper.Editor
                     var loadDestinationRect = new Rect(rect.x + indent + elementWidth + spacing + (buttonWidth + spacing) * 2, rect.y, buttonWidth, EditorGUIUtility.singleLineHeight);
 
                     // Add a button to load the destination when clicked
-                    if (GUI.Button(loadDestinationRect, loadDestinationContent, buttonStyle)) LoadDestination(connection);
+                    if (GUI.Button(loadDestinationRect, loadDestinationContent, buttonStyle)) 
+                    {
+                        // If a transition is currently in progress, cancel it to avoid conflicts
+                        if (Transistor.IsTransitioning) CancelLoadTask();
+
+                        // Load the destination for the connection using the provided cancellation token
+                        LoadDestination(connection, source.Token);
+                    }   
 
                     // Reset the color if the connection was marked it invalid
                     if (!connection.IsValid) GUI.contentColor = Color.white;
@@ -1211,7 +1241,7 @@ namespace WorldShaper.Editor
 
         #region Load Methods
 
-        private async void LoadArea(AreaHandle handle, string handleName = null, CancellationToken token = default)
+        private async void LoadArea(AreaHandle handle, string handleName, CancellationToken token)
         {
             // If the handle name is not provided, get the handle name for logging purposes, replacing any underscores with spaces
             handleName ??= handle.Name.Replace("_", " ");
@@ -1226,20 +1256,28 @@ namespace WorldShaper.Editor
                 return;
             }
 
-            // Check if play mode is active
-            if (!Application.isPlaying)
+            try
             {
-                // Load the area for the area handle using the EditorAreaHandleDispatcher
-                await EditorLoad(handle, loadPersistentScenes, true, token);
+                // Check if play mode is active
+                if (!Application.isPlaying)
+                {
+                    // Load the area for the area handle using the EditorAreaHandleDispatcher
+                    await EditorLoad(handle, loadPersistentScenes, true, token);
+                }
+                else
+                {
+                    // Load the area using the handle's LoadArea method
+                    await handle.LoadAreaAsTask(token);
+                }
             }
-            else
+            catch (System.Threading.Tasks.TaskCanceledException)
             {
-                // Load the area using the handle's LoadArea method
-                handle.LoadArea(token);
-            }
+                // Handle the cancellation of the area loading operation gracefully
+                Debug.LogWarning($"Loading of area '{handleName}' was canceled.");
+            }   
         }
 
-        private async void LoadArea(AreaHandle handle, Connection connection, CancellationToken token = default)
+        private async void LoadArea(AreaHandle handle, Connection connection, CancellationToken token)
         {
             // Get the handle name for logging purposes, replacing any underscores with spaces
             string handleName = handle.Name.Replace("_", " ");
@@ -1254,40 +1292,48 @@ namespace WorldShaper.Editor
                 return;
             }
 
-            // Check if play mode is active
-            if (!Application.isPlaying)
+            try
             {
-                // Load the area for the area handle using the EditorAreaHandleDispatcher
-                await EditorLoad(handle, loadPersistentScenes, true, token);
-
-                // Find the location with the connection name
-                ILocationPointer[] pointers = ILocationPointerExtensions.GetAllLocations().ToArray();
-                ILocationPointer target = pointers.FirstOrDefault(c => c.GetEndpoint() == connection.connectionName);
-
-                // Move the camera to the target pointer if found
-                if (target != null)
+                // Check if play mode is active
+                if (!Application.isPlaying)
                 {
-                    // Set the camera position to the target location's position
-                    SceneView.lastActiveSceneView.pivot = target.GetPosition();
-                    SceneView.lastActiveSceneView.Repaint();
+                    // Load the area for the area handle using the EditorAreaHandleDispatcher
+                    await EditorLoad(handle, loadPersistentScenes, true, token);
 
-                    // Ping the target object in the editor to provide visual feedback to the user
-                    EditorGUIUtility.PingObject((Object)target);
+                    // Find the location with the connection name
+                    ILocationPointer[] pointers = ILocationPointerExtensions.GetAllLocations().ToArray();
+                    ILocationPointer target = pointers.FirstOrDefault(c => c.GetEndpoint() == connection.connectionName);
+
+                    // Move the camera to the target pointer if found
+                    if (target != null)
+                    {
+                        // Set the camera position to the target location's position
+                        SceneView.lastActiveSceneView.pivot = target.GetPosition();
+                        SceneView.lastActiveSceneView.Repaint();
+
+                        // Ping the target object in the editor to provide visual feedback to the user
+                        EditorGUIUtility.PingObject((Object)target);
+                    }
+                    else
+                    {
+                        // Log a warning if no location is found with the specified connection name
+                        Debug.LogWarning($"No connectable found with name '{connection.connectionName}' in the loaded area.");
+                    }
                 }
                 else
                 {
-                    // Log a warning if no location is found with the specified connection name
-                    Debug.LogWarning($"No connectable found with name '{connection.connectionName}' in the loaded area.");
+                    // Load the area using the connection
+                    await connection.LoadAreaAsTask(token);
                 }
             }
-            else
+            catch (System.Threading.Tasks.TaskCanceledException)
             {
-                // Load the area using the connection
-                connection.LoadArea(token);
+                // Handle the cancellation of the area loading operation gracefully
+                Debug.LogWarning($"Loading of area '{handleName}' was canceled.");
             }
         }
 
-        private async void LoadDestination(Connection connection, CancellationToken token = default)
+        private async void LoadDestination(Connection connection, CancellationToken token)
         {
             // If the connection is invalid, log an error to the console and return early
             if (!connection.IsValid)
@@ -1299,36 +1345,44 @@ namespace WorldShaper.Editor
                 return;
             }
 
-            // Check if play mode is active
-            if (!Application.isPlaying)
+            try
             {
-                // Load the area for the destination area handle using the EditorAreaHandleDispatcher
-                await EditorLoad(connection.destination.Area, loadPersistentScenes, true, token);
-
-                // Find the location with the connection name
-                ILocationPointer[] pointers = ILocationPointerExtensions.GetAllLocations().ToArray();
-                ILocationPointer target = pointers.FirstOrDefault(c => c.GetEndpoint() == connection.Endpoint);
-
-                // Move the camera to the target pointer if found
-                if (target != null)
+                // Check if play mode is active
+                if (!Application.isPlaying)
                 {
-                    // Set the camera position to the target location's position
-                    SceneView.lastActiveSceneView.pivot = target.GetPosition();
-                    SceneView.lastActiveSceneView.Repaint();
+                    // Load the area for the destination area handle using the EditorAreaHandleDispatcher
+                    await EditorLoad(connection.destination.Area, loadPersistentScenes, true, token);
 
-                    // Ping the target object in the editor to provide visual feedback to the user
-                    EditorGUIUtility.PingObject((Object)target);
+                    // Find the location with the connection name
+                    ILocationPointer[] pointers = ILocationPointerExtensions.GetAllLocations().ToArray();
+                    ILocationPointer target = pointers.FirstOrDefault(c => c.GetEndpoint() == connection.Endpoint);
+
+                    // Move the camera to the target pointer if found
+                    if (target != null)
+                    {
+                        // Set the camera position to the target location's position
+                        SceneView.lastActiveSceneView.pivot = target.GetPosition();
+                        SceneView.lastActiveSceneView.Repaint();
+
+                        // Ping the target object in the editor to provide visual feedback to the user
+                        EditorGUIUtility.PingObject((Object)target);
+                    }
+                    else
+                    {
+                        // Log a warning if no location is found with the specified connection name
+                        Debug.LogWarning($"No connectable found with name '{connection.Endpoint}' in {connection.Destination.Name}.");
+                    }
                 }
                 else
                 {
-                    // Log a warning if no location is found with the specified connection name
-                    Debug.LogWarning($"No connectable found with name '{connection.Endpoint}' in {connection.Destination.Name}.");
+                    // Load the destination using the connection
+                    await connection.LoadDestinationAsTask(token);
                 }
             }
-            else
+            catch (System.Threading.Tasks.TaskCanceledException)
             {
-                // Load the destination using the connection
-                connection.LoadDestination(token);
+                // Handle the cancellation of the area loading operation gracefully
+                Debug.LogWarning($"Loading of area '{connection.Name}' was canceled.");
             }
         }
 
@@ -1601,6 +1655,18 @@ namespace WorldShaper.Editor
                 // Log a warning if no locations are found in the scene
                 Debug.LogWarning($"No locations found in scene '{areaName}'.");
             }
+        }
+
+        public void CancelLoadTask()
+        {
+            // Cancel any ongoing transition if a new area load is requested while transitioning
+            source?.Cancel();
+
+            // Dispose of the source to free up resources
+            source?.Dispose();
+
+            // Create a new CancellationTokenSource for future tasks
+            source = new CancellationTokenSource();
         }
 
         private void Refresh()

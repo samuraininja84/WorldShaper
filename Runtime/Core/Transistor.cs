@@ -20,6 +20,13 @@ namespace WorldShaper
         public static InterfaceReference<ILocationPointer> currentLocation;
         public static List<InterfaceReference<ILocationPointer>> locations;
         public static Progress transitionProgress = Progress.Empty;
+        public static SemaphoreSlim executionLock = new(1, 1);
+
+        /// <summary>
+        /// Checks if a transition is currently in progress by examining the execution lock's current count.
+        /// </summary>
+        /// <remarks>This property returns <see langword="true"/> if a transition is in progress, otherwise <see langword="false"/>.</remarks>
+        public static bool IsTransitioning => executionLock.CurrentCount == 0;
 
         /// <summary>
         /// The transition controller responsible for managing transition animations and effects.
@@ -324,46 +331,63 @@ namespace WorldShaper
         /// <returns>A task representing the asynchronous operation.</returns>
         public static async WorldShaperTask TransitionTo(TransitionInfo transition, CancellationToken token = default) 
         {
-            // Store the current transition information for potential future use
-            currentTransition = transition;
+            // Await the execution lock to ensure that only one transition occurs at a time
+            await executionLock.WaitAsync(token);
 
-            // Invoke the OnTransitionStarted action to signal the start of the transition
-            OnTransitionStarted.Invoke();
-
-            // Wait for the specified delay before loading the new area
-            if (transition.Delays.x > 0f) await WorldShaperTask.Delay(TimeSpan.FromSeconds(transition.Delays.x), token);
-
-            // If there isn't a transition in animation specified, skip the transition in step
-            if (transition.TransitionIn != null)
+            // Use a try-finally block to ensure that the execution lock is released even if an exception occurs during the transition
+            try
             {
-                // Set the transition in animation in the controller
-                SetTransitionIn(transition.TransitionIn);
+                // Store the current transition information for potential future use
+                currentTransition = transition;
 
-                // Perform the transition in animation with the specified real-time option
-                await TransitionIn(transition.Options.HasFlag(TransitionInfo.Settings.Realtime), token);
+                // Invoke the OnTransitionStarted action to signal the start of the transition
+                OnTransitionStarted.Invoke();
+
+                // Wait for the specified delay before loading the new area
+                if (transition.Delays.x > 0f) await WorldShaperTask.Delay(TimeSpan.FromSeconds(transition.Delays.x), token);
+
+                // If there isn't a transition in animation specified, skip the transition in step
+                if (transition.TransitionIn != null)
+                {
+                    // Set the transition in animation in the controller
+                    SetTransitionIn(transition.TransitionIn);
+
+                    // Perform the transition in animation with the specified real-time option
+                    await TransitionIn(transition.Options.HasFlag(TransitionInfo.Settings.Realtime), token);
+                }
+
+                // Switch to the new area using the connection and transition settings
+                await Execute(transition, token);
+
+                // Wait for the specified delay before loading the new area
+                if (transition.Delays.y > 0f) await WorldShaperTask.Delay(TimeSpan.FromSeconds(transition.Delays.y), token);
+
+                // If there isn't a transition out animation specified, skip the transition out step
+                if (transition.TransitionOut != null)
+                {
+                    // Set the transition out animation in the controller
+                    SetTransitionOut(transition.TransitionOut);
+
+                    // Perform the transition out animation with the specified real-time option
+                    await TransitionOut(transition.Options.HasFlag(TransitionInfo.Settings.Realtime), token);
+                }
+
+                // Await the OnEnter event of the world map after the transition is complete
+                await OnEnter(transition.Area, transition.Connection.Name, token);
+
+                // Invoke the OnTransitionCompleted action to signal the completion of the transition
+                OnTransitionCompleted.Invoke();
             }
-
-            // Switch to the new area using the connection and transition settings
-            await Execute(transition, token);
-
-            // Wait for the specified delay before loading the new area
-            if (transition.Delays.y > 0f) await WorldShaperTask.Delay(TimeSpan.FromSeconds(transition.Delays.y), token);
-
-            // If there isn't a transition out animation specified, skip the transition out step
-            if (transition.TransitionOut != null)
+            catch (System.Threading.Tasks.TaskCanceledException)
             {
-                // Set the transition out animation in the controller
-                SetTransitionOut(transition.TransitionOut);
-
-                // Perform the transition out animation with the specified real-time option
-                await TransitionOut(transition.Options.HasFlag(TransitionInfo.Settings.Realtime), token);
-            }   
-
-            // Await the OnEnter event of the world map after the transition is complete
-            await OnEnter(transition.Area, transition.Connection.Name, token);
-
-            // Invoke the OnTransitionCompleted action to signal the completion of the transition
-            OnTransitionCompleted.Invoke();
+                // Handle the cancellation of the transition operation gracefully
+                Debug.LogWarning("Transition operation was canceled.");
+            }
+            finally
+            {
+                // Release the execution lock to allow other transitions to proceed
+                executionLock.Release();
+            }
         }
 
         #endregion

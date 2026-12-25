@@ -1,12 +1,11 @@
-using System.Threading;
-using DG.Tweening;
 using WorldShaper.Threading.Tasks;
+using DG.Tweening;
 
 namespace WorldShaper.Samples.Transitions
 {
     public static class DOTweenExtensions
     {
-        public static async WorldShaperTask AsyncWaitForCompletionWithCancellation(this Tween tween, CancellationToken token)
+        public static async WorldShaperTask AsyncWaitForCompletionWithCancellation(this Tween tween, System.Threading.CancellationToken token)
         {
             // Check if the cancellation token has already been triggered
             if (token.IsCancellationRequested)

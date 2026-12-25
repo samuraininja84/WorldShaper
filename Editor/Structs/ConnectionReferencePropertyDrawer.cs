@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Threading;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEditor;
@@ -12,6 +13,7 @@ namespace WorldShaper.Editor
     {
         private bool isAreaValid;
         private bool isConnectionValid;
+        private CancellationTokenSource source = new();
 
         private readonly float invalidHeight = (EditorGUIUtility.singleLineHeight * 2) + EditorGUIUtility.standardVerticalSpacing;
 
@@ -94,10 +96,24 @@ namespace WorldShaper.Editor
             var loadDestinationContent = new GUIContent(EditorGUIUtility.FindTexture(IconPathExtensions.ToImagePath("LoadDestination")), "Load the destination area for this connection");
 
             // Draw the load area button
-            if (GUI.Button(loadAreaRect, loadAreaContent, buttonStyle)) LoadArea(handle, connectionNameProperty.stringValue);
+            if (GUI.Button(loadAreaRect, loadAreaContent, buttonStyle))
+            {
+                // Cancel any ongoing transition if a new area load is requested while transitioning
+                if (Transistor.IsTransitioning) CancelLoadTask();
+
+                // Load the area using the area handle and connection name
+                LoadArea(handle, connectionNameProperty.stringValue, source.Token);
+            }
 
             // Draw the load button
-            if (GUI.Button(loadDestinationRect, loadDestinationContent, buttonStyle)) LoadDestination(handle, connectionNameProperty.stringValue);
+            if (GUI.Button(loadDestinationRect, loadDestinationContent, buttonStyle))
+            {
+                // Cancel any ongoing transition if a new area load is requested while transitioning
+                if (Transistor.IsTransitioning) CancelLoadTask();
+
+                // Load the destination area using the area handle and connection name
+                LoadDestination(handle, connectionNameProperty.stringValue, source.Token);
+            }
 
             // Re-enable GUI if it was disabled
             GUI.enabled = true;
@@ -131,6 +147,18 @@ namespace WorldShaper.Editor
 
             // End property
             EditorGUI.EndProperty();
+        }
+
+        public void CancelLoadTask()
+        {
+            // Cancel any ongoing transition if a new area load is requested while transitioning
+            source?.Cancel();
+
+            // Dispose of the source to free up resources
+            source?.Dispose();
+
+            // Create a new CancellationTokenSource for future tasks
+            source = new CancellationTokenSource();
         }
 
         private static void ValidateGUID(SerializedProperty areaProperty, SerializedProperty idProperty, SerializedProperty nameProperty)
@@ -281,7 +309,7 @@ namespace WorldShaper.Editor
             }
         }
 
-        private static void LoadArea(AreaHandle handle, string connectionName)
+        private static void LoadArea(AreaHandle handle, string connectionName, CancellationToken token)
         {
             // Get the handle name for logging purposes, replacing any underscores with spaces
             string handleName = handle.Name.Replace("_", " ");
@@ -332,11 +360,11 @@ namespace WorldShaper.Editor
             else
             {
                 // Load the area using the connection
-                connection.LoadArea();
+                connection.LoadArea(token);
             }
         }
 
-        private static void LoadDestination(AreaHandle handle, string connectionName)
+        private static void LoadDestination(AreaHandle handle, string connectionName, CancellationToken token)
         {
             // Get the connection using the selected endPoint name
             Connection connection = handle.GetConnection(connectionName);
@@ -384,7 +412,7 @@ namespace WorldShaper.Editor
             else
             {
                 // Load the destination using the connection
-                connection.LoadDestination();
+                connection.LoadDestination(token);
             }
         }
 
