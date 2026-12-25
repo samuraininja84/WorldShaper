@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+using System.Threading;
 using UnityEngine;
 using Eflatun.SceneReference;
 
@@ -49,12 +49,14 @@ namespace WorldShaper
         /// <summary>
         /// Load the area associated with this connection.
         /// </summary>
-        public async void LoadArea() => await Transistor.SwitchToArea(this);
+        /// <param name="token">A cancellation token that can be used to cancel the load operation.</param>
+        public async void LoadArea(CancellationToken token = default) => await Transistor.SwitchToArea(this, token);
 
         /// <summary>
         /// Loads the destination area associated with this connection.
         /// </summary>
-        public async void LoadDestination()
+        /// <param name="token">A cancellation token that can be used to cancel the load operation.</param>
+        public async void LoadDestination(CancellationToken token = default)
         {
             // Check if the connection type is closed
             if (connectionType == ConnectionType.Closed)
@@ -77,7 +79,7 @@ namespace WorldShaper
             }
 
             // Load the destination area
-            await Transistor.SwitchToDestination(this);
+            await Transistor.SwitchToDestination(this, token);
         }
 
         /// <summary>

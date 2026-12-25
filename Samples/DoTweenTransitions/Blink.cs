@@ -1,11 +1,7 @@
+using System.Threading;
 using UnityEngine;
 using DG.Tweening;
-
-#if WORLDSHAPER_HAS_UNITASK
-using TaskType = Cysharp.Threading.Tasks.UniTask;
-#else
-using TaskType = System.Threading.Tasks.Task;
-#endif
+using WorldShaper.Threading.Tasks;
 
 namespace WorldShaper.Samples.Transitions
 {
@@ -25,7 +21,7 @@ namespace WorldShaper.Samples.Transitions
 
         private void OnValidate() => SetMaskHeight(Mathf.Lerp(heights.y, heights.x, blinkBlend));
 
-        public override async TaskType AnimateTransitionIn(bool realTime = false)
+        public override async WorldShaperTask AnimateTransitionIn(bool realTime = false, CancellationToken token = default)
         {
             // If the animation is already running, exit early
             if (animatingIn) return;
@@ -45,16 +41,16 @@ namespace WorldShaper.Samples.Transitions
                 // Animate the mask height to the closed height
                 var tweener = DOTween.To(() => heights.y, x => SetMaskHeight(x), heights.x, GetDuration()).SetEase(easing).SetUpdate(true);
 
-                // Wait for the animation to complete
-                await tweener.AsyncWaitForCompletion();
+                // Wait for the animation to complete with cancellation support
+                await tweener.AsyncWaitForCompletionWithCancellation(token);
             }
             else
             {
                 // Animate the mask height to the closed height
                 var tweener = DOTween.To(() => heights.y, x => SetMaskHeight(x), heights.x, GetDuration()).SetEase(easing);
 
-                // Wait for the animation to complete
-                await tweener.AsyncWaitForCompletion();
+                // Wait for the animation to complete with cancellation support
+                await tweener.AsyncWaitForCompletionWithCancellation(token);
             }
 
             // Set the animating in flag to false
@@ -64,7 +60,7 @@ namespace WorldShaper.Samples.Transitions
             OnTransitionIn?.Invoke();
         }
 
-        public override async TaskType AnimateTransitionOut(bool realTime = false)
+        public override async WorldShaperTask AnimateTransitionOut(bool realTime = false, CancellationToken token = default)
         {
             // If the animation is already running, exit early
             if (animatingOut) return;
@@ -84,16 +80,16 @@ namespace WorldShaper.Samples.Transitions
                 // Animate the mask height to the open height
                 var tweener = DOTween.To(() => heights.x, x => SetMaskHeight(x), heights.y, GetDuration()).SetEase(easing).SetUpdate(true);
 
-                // Wait for the animation to complete
-                await tweener.AsyncWaitForCompletion();
+                // Wait for the animation to complete with cancellation support
+                await tweener.AsyncWaitForCompletionWithCancellation(token);
             }
             else
             {
                 // Animate the mask height to the open height
                 var tweener = DOTween.To(() => heights.x, x => SetMaskHeight(x), heights.y, GetDuration()).SetEase(easing);
 
-                // Wait for the animation to complete
-                await tweener.AsyncWaitForCompletion();
+                // Wait for the animation to complete with cancellation support
+                await tweener.AsyncWaitForCompletionWithCancellation(token);
             }
 
             // Disable the mask

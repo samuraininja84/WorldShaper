@@ -1,11 +1,7 @@
+using System.Threading;
 using System.Collections.Generic;
 using UnityEngine;
-
-#if WORLDSHAPER_HAS_UNITASK
-using TaskType = Cysharp.Threading.Tasks.UniTask;
-#else
-using TaskType = System.Threading.Tasks.Task;
-#endif
+using WorldShaper.Threading.Tasks;
 
 namespace WorldShaper.Samples
 {
@@ -50,7 +46,7 @@ namespace WorldShaper.Samples
             }
         }
 
-        public virtual async TaskType AnimateTransitionIn(bool realTime = false)
+        public virtual async WorldShaperTask AnimateTransitionIn(bool realTime = false, CancellationToken token = default)
         {
             // Set the in transition state to true before starting the in transition
             InTransition.SetTransitionState(true);
@@ -69,10 +65,10 @@ namespace WorldShaper.Samples
             }
 
             // Await the in transition animation
-            await InTransition.AnimateTransitionIn(realTime);
+            await InTransition.AnimateTransitionIn(realTime, token);
         }
 
-        public virtual async TaskType AnimateTransitionOut(bool realTime = false)
+        public virtual async WorldShaperTask AnimateTransitionOut(bool realTime = false, CancellationToken token = default)
         {
             // Set the in transition state to false before starting the out transition
             InTransition.SetTransitionState(false);
@@ -91,7 +87,7 @@ namespace WorldShaper.Samples
             }
 
             // Await the out transition animation
-            await OutTransition.AnimateTransitionOut(realTime);
+            await OutTransition.AnimateTransitionOut(realTime, token);
 
             // Disable the transition camera if it exists
             if (transitionCamera != null) transitionCamera.enabled = false;

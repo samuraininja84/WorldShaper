@@ -1,11 +1,7 @@
+using System.Threading;
 using UnityEngine;
 using DG.Tweening;
-
-#if WORLDSHAPER_HAS_UNITASK
-using TaskType = Cysharp.Threading.Tasks.UniTask;
-#else
-using TaskType = System.Threading.Tasks.Task;
-#endif
+using WorldShaper.Threading.Tasks;
 
 namespace WorldShaper.Samples.Transitions
 {
@@ -29,7 +25,7 @@ namespace WorldShaper.Samples.Transitions
             if (bottom != null) bottom.anchoredPosition = new Vector2(0f, -initialHeight);
         }
 
-        public override async TaskType AnimateTransitionIn(bool realTime = false)
+        public override async WorldShaperTask AnimateTransitionIn(bool realTime = false, CancellationToken token = default)
         {
             // If the animation is already running, exit early
             if (animatingIn) return;
@@ -52,9 +48,14 @@ namespace WorldShaper.Samples.Transitions
                 var topTweener = top.DOAnchorPosY(GetTargetHeight(), duration).SetEase(easing).SetUpdate(true);
                 var bottomTweener = bottom.DOAnchorPosY(-GetTargetHeight(), duration).SetEase(easing).SetUpdate(true);
 
-                // Await the completion of the tween
-                await topTweener.AsyncWaitForCompletion();
-                await bottomTweener.AsyncWaitForCompletion();
+                // Combine the two tweens into a single task and wait for both to complete with cancellation support
+                var combinedTask = WorldShaperTask.WhenAll(
+                    topTweener.AsyncWaitForCompletionWithCancellation(token),
+                    bottomTweener.AsyncWaitForCompletionWithCancellation(token)
+                );
+
+                // Wait for the animation to complete with cancellation support
+                await combinedTask;
             }
             else
             {
@@ -62,9 +63,14 @@ namespace WorldShaper.Samples.Transitions
                 var topTweener = top.DOAnchorPosY(GetTargetHeight(), duration).SetEase(easing);
                 var bottomTweener = bottom.DOAnchorPosY(-GetTargetHeight(), duration).SetEase(easing);
 
-                // Await the completion of the tween
-                await topTweener.AsyncWaitForCompletion();
-                await bottomTweener.AsyncWaitForCompletion();
+                // Combine the two tweens into a single task and wait for both to complete with cancellation support
+                var combinedTask = WorldShaperTask.WhenAll(
+                    topTweener.AsyncWaitForCompletionWithCancellation(token),
+                    bottomTweener.AsyncWaitForCompletionWithCancellation(token)
+                );
+
+                // Wait for the animation to complete with cancellation support
+                await combinedTask;
             }
 
             // Set the animating in flag to false
@@ -74,7 +80,7 @@ namespace WorldShaper.Samples.Transitions
             OnTransitionIn?.Invoke();
         }
 
-        public override async TaskType AnimateTransitionOut(bool realTime = false)
+        public override async WorldShaperTask AnimateTransitionOut(bool realTime = false, CancellationToken token = default)
         {
             // If the animation is already running, exit early
             if (animatingOut) return;
@@ -97,9 +103,14 @@ namespace WorldShaper.Samples.Transitions
                 var topTweener = top.DOAnchorPosY(initialHeight, duration).SetEase(easing).SetUpdate(true);
                 var bottomTweener = bottom.DOAnchorPosY(-initialHeight, duration).SetEase(easing).SetUpdate(true);
 
-                // Await the completion of the tween
-                await topTweener.AsyncWaitForCompletion();
-                await bottomTweener.AsyncWaitForCompletion();
+                // Combine the two tweens into a single task and wait for both to complete with cancellation support
+                var combinedTask = WorldShaperTask.WhenAll(
+                    topTweener.AsyncWaitForCompletionWithCancellation(token),
+                    bottomTweener.AsyncWaitForCompletionWithCancellation(token)
+                );
+
+                // Wait for the animation to complete with cancellation support
+                await combinedTask;
             }
             else
             {
@@ -107,9 +118,14 @@ namespace WorldShaper.Samples.Transitions
                 var topTweener = top.DOAnchorPosY(initialHeight, duration).SetEase(easing);
                 var bottomTweener = bottom.DOAnchorPosY(-initialHeight, duration).SetEase(easing);
 
-                // Await the completion of the tween
-                await topTweener.AsyncWaitForCompletion();
-                await bottomTweener.AsyncWaitForCompletion();
+                // Combine the two tweens into a single task and wait for both to complete with cancellation support
+                var combinedTask = WorldShaperTask.WhenAll(
+                    topTweener.AsyncWaitForCompletionWithCancellation(token),
+                    bottomTweener.AsyncWaitForCompletionWithCancellation(token)
+                );
+
+                // Wait for the animation to complete with cancellation support
+                await combinedTask;
             }
 
             // Disable the images

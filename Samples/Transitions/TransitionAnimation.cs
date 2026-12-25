@@ -1,12 +1,7 @@
 using System;
-using System.Threading.Tasks;
+using System.Threading;
 using UnityEngine;
-
-#if WORLDSHAPER_HAS_UNITASK
-using TaskType = Cysharp.Threading.Tasks.UniTask;
-#else
-using TaskType = System.Threading.Tasks.Task;
-#endif
+using WorldShaper.Threading.Tasks;
 
 namespace WorldShaper.Samples
 {
@@ -21,9 +16,9 @@ namespace WorldShaper.Samples
         public Action OnTransitionOut;
         public Action<bool> OnTransition;
 
-        public virtual async TaskType AnimateTransitionIn(bool realTime = false) { await Task.CompletedTask; }
+        public virtual async WorldShaperTask AnimateTransitionIn(bool realTime = false, CancellationToken token = default) { await WorldShaperTask.CompletedTask; }
 
-        public virtual async TaskType AnimateTransitionOut(bool realTime = false) { await Task.CompletedTask; }
+        public virtual async WorldShaperTask AnimateTransitionOut(bool realTime = false, CancellationToken token = default) { await WorldShaperTask.CompletedTask; }
 
         public virtual void SetTransitionState(bool status) { }
 

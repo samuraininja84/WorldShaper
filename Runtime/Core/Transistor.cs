@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Threading;
 using System.Collections.Generic;
 using UnityEngine;
 using WorldShaper.Threading.Tasks;
@@ -234,16 +235,20 @@ namespace WorldShaper
         /// <summary>
         /// Initiates the "transition in" animation for the current state.
         /// </summary>
-        /// <param name="realTime">A value indicating whether the animation should be performed in real-time.  If <see langword="true"/>, the animation will respect real-time constraints; otherwise, it may use scaled time.</param>
+        /// <param name="realTime">A value indicating whether the animation should be performed in real-time. 
+        /// If <see langword="true"/>, the animation will respect real-time constraints; otherwise, it may use scaled time.</param>
+        /// <param name="token">A cancellation token that can be used to cancel the transition operation.</param>
         /// <returns>A <see cref="WorldShaperTask"/> that represents the asynchronous operation. The task completes when the transition animation finishes.</returns>
-        public static WorldShaperTask TransitionIn(bool realTime = false) => controller.AnimateTransitionIn(realTime);
+        public static WorldShaperTask TransitionIn(bool realTime = false, CancellationToken token = default) => controller.AnimateTransitionIn(realTime, token);
 
         /// <summary>
         /// Initiates the transition-out animation.
         /// </summary>
-        /// <param name="realTime">A value indicating whether the transition should be performed in real-time. If <see langword="true"/>, the transition respects real-time constraints; otherwise, it may use scaled time.</param>
+        /// <param name="realTime">A value indicating whether the transition should be performed in real-time. 
+        /// If <see langword="true"/>, the transition respects real-time constraints; otherwise, it may use scaled time.</param>
+        /// <param name="token"/>A cancellation token that can be used to cancel the transition operation.</param>
         /// <returns>A <see cref="WorldShaperTask"/> that represents the asynchronous operation of the transition-out animation.</returns>
-        public static WorldShaperTask TransitionOut(bool realTime = false) => controller.AnimateTransitionOut(realTime);
+        public static WorldShaperTask TransitionOut(bool realTime = false, CancellationToken token = default) => controller.AnimateTransitionOut(realTime, token);
 
         /// <summary>
         /// Sets the transition-in animation to be used during area transitions.
@@ -266,7 +271,8 @@ namespace WorldShaper
         /// </summary>
         /// <remarks>This method uses the provided <paramref name="connection"/> to determine the destination area and configures the necessary passage data before initiating the transition.</remarks>
         /// <param name="connection">The connection object that defines the destination area and associated metadata.</param>
-        public static async WorldShaperTask SwitchToDestination(Connection connection) => await TransitionTo(TransitionInfo.Builder.FromDestination(connection));
+        /// <param name="token">A cancellation token that can be used to cancel the transition operation.</param>
+        public static async WorldShaperTask SwitchToDestination(Connection connection, CancellationToken token = default) => await TransitionTo(TransitionInfo.Builder.FromDestination(connection), token);
 
         /// <summary>
         /// Switches the current scene to the specified area at the given connection index.
@@ -274,15 +280,17 @@ namespace WorldShaper
         /// <remarks>This method initiates a scene transition to the specified area. Ensure that the <paramref name="areaName"/> corresponds to a valid scene and that the connection index is within the valid range for the area's connections.</remarks>
         /// <param name="areaName">The name of the area to switch to. This must match the name of an existing scene.</param>
         /// <param name="connectionIndex">The index of the connection point to use when transitioning to the new area. Defaults to <see langword="0"/>.</param>
-        public static async WorldShaperTask SwitchToArea(string areaName, int connectionIndex = 0) => await TransitionTo(TransitionInfo.Builder.FromArea(WorldMap.GetArea(areaName).GetConnection(connectionIndex)));
+        /// <param name="token">A cancellation token that can be used to cancel the transition operation.</param>
+        public static async WorldShaperTask SwitchToArea(string areaName, int connectionIndex = 0, CancellationToken token = default) => await TransitionTo(TransitionInfo.Builder.FromArea(WorldMap.GetArea(areaName).GetConnection(connectionIndex)), token);
 
         /// <summary>
         /// Centralized method to handle area switching logic based around a given connection.
         /// </summary>
         /// <param name="connection">The connection object that defines the destination area and associated metadata.</param>
         /// <param name="useTransition">True to use transition animations; otherwise, false.</param>
+        /// <param name="token">A cancellation token that can be used to cancel the transition operation.</param>
         /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
-        public static async WorldShaperTask SwitchToArea(Connection connection) => await TransitionTo(TransitionInfo.Builder.FromArea(connection));
+        public static async WorldShaperTask SwitchToArea(Connection connection, CancellationToken token = default) => await TransitionTo(TransitionInfo.Builder.FromArea(connection), token);
 
         /// <summary>
         /// Performs an asynchronous transition to the specified area, including transition animations and event signaling.
@@ -293,21 +301,24 @@ namespace WorldShaper
         /// Await the returned task to ensure the transition is fully complete before proceeding.
         /// </remarks>
         /// <param name="area">The handle representing the target area to switch to. Cannot be null.</param>
+        /// <param name="token">A cancellation token that can be used to cancel the transition operation.</param>
         /// <returns>A task that represents the asynchronous operation. The task completes when the area transition and all related events are finished.</returns>
-        public static async WorldShaperTask SwitchToArea(AreaHandle area) => await TransitionTo(TransitionInfo.Builder.FromArea(area));
+        public static async WorldShaperTask SwitchToArea(AreaHandle area, CancellationToken token = default) => await TransitionTo(TransitionInfo.Builder.FromArea(area), token);
 
         /// <summary>
         /// Reloads the current area using the current transition information.
         /// </summary>
+        /// <param name="token">A cancellation token that can be used to cancel the reload operation.</param>
         /// <returns>A task that represents the asynchronous operation. The task completes when the area reload and all related events are finished.</returns>
-        public static async WorldShaperTask ReloadArea() => await TransitionTo(currentTransition);
+        public static async WorldShaperTask ReloadArea(CancellationToken token = default) => await TransitionTo(currentTransition, token);
 
         /// <summary>
         /// Transitions to the specified area using the provided transition information.
         /// </summary>
         /// <param name="transition">The transition information to use for the area transition.</param>
+        /// <param name="token">A cancellation token that can be used to cancel the transition operation.</param>
         /// <returns>A task representing the asynchronous operation.</returns>
-        public static async WorldShaperTask TransitionTo(TransitionInfo transition) 
+        public static async WorldShaperTask TransitionTo(TransitionInfo transition, CancellationToken token = default) 
         {
             // Store the current transition information for potential future use
             currentTransition = transition;
@@ -316,7 +327,7 @@ namespace WorldShaper
             OnTransitionStarted.Invoke();
 
             // Wait for the specified delay before loading the new area
-            if (transition.Delays.x > 0f) await WorldShaperTask.Delay(TimeSpan.FromSeconds(transition.Delays.x));
+            if (transition.Delays.x > 0f) await WorldShaperTask.Delay(TimeSpan.FromSeconds(transition.Delays.x), token);
 
             // If there isn't a transition in animation specified, skip the transition in step
             if (transition.TransitionIn != null)
@@ -325,14 +336,14 @@ namespace WorldShaper
                 SetTransitionIn(transition.TransitionIn);
 
                 // Perform the transition in animation with the specified real-time option
-                await TransitionIn(transition.Options.HasFlag(TransitionInfo.Settings.Realtime));
+                await TransitionIn(transition.Options.HasFlag(TransitionInfo.Settings.Realtime), token);
             }
 
             // Switch to the new area using the connection and transition settings
             await Execute(transition);
 
             // Wait for the specified delay before loading the new area
-            if (transition.Delays.y > 0f) await WorldShaperTask.Delay(TimeSpan.FromSeconds(transition.Delays.y));
+            if (transition.Delays.y > 0f) await WorldShaperTask.Delay(TimeSpan.FromSeconds(transition.Delays.y), token);
 
             // If there isn't a transition out animation specified, skip the transition out step
             if (transition.TransitionOut != null)
@@ -341,7 +352,7 @@ namespace WorldShaper
                 SetTransitionOut(transition.TransitionOut);
 
                 // Perform the transition out animation with the specified real-time option
-                await TransitionOut(transition.Options.HasFlag(TransitionInfo.Settings.Realtime));
+                await TransitionOut(transition.Options.HasFlag(TransitionInfo.Settings.Realtime), token);
             }   
 
             // Await the OnEnter event of the world map after the transition is complete

@@ -1,3 +1,5 @@
+using System.Threading;
+
 namespace WorldShaper
 {
     /// <summary>
@@ -85,18 +87,20 @@ namespace WorldShaper
         /// <summary>
         /// Retrieves the connection associated with the current value.
         /// </summary>
-        /// <returns>A <see cref="WorldShaper.Connection"/> object representing the connection. Returns <see langword="null"/> if no connection is found.</returns>
+        /// <returns>A <see cref="Connection"/> object representing the connection. Returns <see langword="null"/> if no connection is found.</returns>
         public readonly Connection GetCurrent() => Area.GetConnection(Value);
 
         /// <summary>
         /// Load the area associated with this connection.
         /// </summary>
-        public readonly void LoadArea() => GetCurrent().LoadArea();
+        /// <param name="token">A cancellation token that can be used to cancel the load operation.</param>
+        public readonly void LoadArea(CancellationToken token = default) => GetCurrent().LoadArea(token);
 
         /// <summary>
         /// Loads the destination area associated with this connection.
         /// </summary>
-        public readonly void LoadDestination() => GetCurrent().LoadDestination();
+        /// <param name="token">A cancellation token that can be used to cancel the load operation.</param>
+        public readonly void LoadDestination(CancellationToken token = default) => GetCurrent().LoadDestination(token);
 
         /// <summary>
         /// Determines whether the current object is in a valid state.

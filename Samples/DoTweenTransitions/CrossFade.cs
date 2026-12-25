@@ -1,11 +1,7 @@
+using System.Threading;
 using UnityEngine;
 using DG.Tweening;
-
-#if WORLDSHAPER_HAS_UNITASK
-using TaskType = Cysharp.Threading.Tasks.UniTask;
-#else
-using TaskType = System.Threading.Tasks.Task;
-#endif
+using WorldShaper.Threading.Tasks;
 
 namespace WorldShaper.Samples.Transitions
 {
@@ -16,7 +12,7 @@ namespace WorldShaper.Samples.Transitions
         public CanvasGroup transitionCanvasGroup;
         public float duration = 1f;
 
-        public override async TaskType AnimateTransitionIn(bool realTime = false)
+        public override async WorldShaperTask AnimateTransitionIn(bool realTime = false, CancellationToken token = default)
         {
             // If the animation is already running, exit early
             if (animatingIn) return;
@@ -33,16 +29,16 @@ namespace WorldShaper.Samples.Transitions
                 // Update the alpha in real time, regardless of the time scale
                 var tweener = transitionCanvasGroup.DOFade(1f, duration).SetUpdate(true);
 
-                // Await the completion of the tween
-                await tweener.AsyncWaitForCompletion();
+                // Wait for the animation to complete with cancellation support
+                await tweener.AsyncWaitForCompletionWithCancellation(token);
             }
             else
             {
                 // Update the alpha in game time, respecting the time scale
                 var tweener = transitionCanvasGroup.DOFade(1f, duration);
 
-                // Await the completion of the tween
-                await tweener.AsyncWaitForCompletion();
+                // Wait for the animation to complete with cancellation support
+                await tweener.AsyncWaitForCompletionWithCancellation(token);
             }
 
             // Set the animating in flag to false
@@ -52,10 +48,10 @@ namespace WorldShaper.Samples.Transitions
             OnTransitionIn?.Invoke();
 
             // Return a completed task
-            await TaskType.CompletedTask;
+            await WorldShaperTask.CompletedTask;
         }
 
-        public override async TaskType AnimateTransitionOut(bool realTime = false)
+        public override async WorldShaperTask AnimateTransitionOut(bool realTime = false, CancellationToken token = default)
         {
             // If the animation is already running, exit early
             if (animatingOut) return;
@@ -72,16 +68,16 @@ namespace WorldShaper.Samples.Transitions
                 // Update the alpha in real time, regardless of the time scale
                 var tweener = transitionCanvasGroup.DOFade(0f, duration).SetUpdate(true);
 
-                // Await the completion of the tween
-                await tweener.AsyncWaitForCompletion();
+                // Wait for the animation to complete with cancellation support
+                await tweener.AsyncWaitForCompletionWithCancellation(token);
             }
             else
             {
                 // Update the alpha in game time, respecting the time scale
                 var tweener = transitionCanvasGroup.DOFade(0f, duration);
 
-                // Await the completion of the tween
-                await tweener.AsyncWaitForCompletion();
+                // Wait for the animation to complete with cancellation support
+                await tweener.AsyncWaitForCompletionWithCancellation(token);
             }
 
             // Set the animating out flag to false

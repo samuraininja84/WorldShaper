@@ -1,12 +1,8 @@
+using System.Threading;
 using UnityEngine;
 using UnityEngine.UI;
 using DG.Tweening;
-
-#if WORLDSHAPER_HAS_UNITASK
-using TaskType = Cysharp.Threading.Tasks.UniTask;
-#else
-using TaskType = System.Threading.Tasks.Task;
-#endif
+using WorldShaper.Threading.Tasks;
 
 namespace WorldShaper.Samples.Transitions
 {
@@ -17,7 +13,7 @@ namespace WorldShaper.Samples.Transitions
         public Image image;
         public float duration = 1f;
 
-        public override async TaskType AnimateTransitionIn(bool realTime = false)
+        public override async WorldShaperTask AnimateTransitionIn(bool realTime = false, CancellationToken token = default)
         {
             // If the animation is already running, exit early
             if (animatingIn) return;
@@ -40,16 +36,16 @@ namespace WorldShaper.Samples.Transitions
                 // Update the position in real time, regardless of the time scale
                 var tweener = image.rectTransform.DOAnchorPosX(0f, duration).SetUpdate(true);
 
-                // Await the completion of the tween
-                await tweener.AsyncWaitForCompletion();
+                // Wait for the animation to complete with cancellation support
+                await tweener.AsyncWaitForCompletionWithCancellation(token);
             }
             else
             {
                 // Update the position in game time, respecting the time scale
                 var tweener = image.rectTransform.DOAnchorPosX(0f, duration);
 
-                // Await the completion of the tween
-                await tweener.AsyncWaitForCompletion();
+                // Wait for the animation to complete with cancellation support
+                await tweener.AsyncWaitForCompletionWithCancellation(token);
             }
 
             // Set the animating in flag to false
@@ -59,7 +55,7 @@ namespace WorldShaper.Samples.Transitions
             OnTransitionIn?.Invoke();
         }
 
-        public override async TaskType AnimateTransitionOut(bool realTime = false)
+        public override async WorldShaperTask AnimateTransitionOut(bool realTime = false, CancellationToken token = default)
         {
             // If the animation is already running, exit early
             if (animatingOut) return;
@@ -82,16 +78,16 @@ namespace WorldShaper.Samples.Transitions
                 // Update the position in real time, regardless of the time scale
                 var tweener = image.rectTransform.DOAnchorPosX(width, duration).SetUpdate(true);
 
-                // Await the completion of the tween
-                await tweener.AsyncWaitForCompletion();
+                // Wait for the animation to complete with cancellation support
+                await tweener.AsyncWaitForCompletionWithCancellation(token);
             }
             else
             {
                 // Update the position in game time, respecting the time scale
                 var tweener = image.rectTransform.DOAnchorPosX(width, duration);
 
-                // Await the completion of the tween
-                await tweener.AsyncWaitForCompletion();
+                // Wait for the animation to complete with cancellation support
+                await tweener.AsyncWaitForCompletionWithCancellation(token);
             }
 
             // Disable the image
