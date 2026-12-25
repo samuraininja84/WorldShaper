@@ -1,10 +1,5 @@
 using UnityEngine;
-
-#if WORLDSHAPER_HAS_UNITASK
-using TaskType = Cysharp.Threading.Tasks.UniTask;
-#else
-using TaskType = System.Threading.Tasks.Task;
-#endif
+using WorldShaper.Threading.Tasks;
 
 namespace WorldShaper
 {
@@ -36,8 +31,8 @@ namespace WorldShaper
         /// It ensures that all required dependencies and configurations are set up. 
         /// The method is asynchronous and may involve operations such as loading data or establishing connections.
         /// </remarks>
-        /// <returns>A <see cref="Task"/> representing the asynchronous initialization operation.</returns>
-        TaskType Initialize();
+        /// <returns>A <see cref="WorldShaperTask"/> representing the asynchronous initialization operation.</returns>
+        WorldShaperTask Initialize();
 
         /// <summary>
         /// Activates the current instance, enabling it to perform its intended operations.
@@ -46,8 +41,8 @@ namespace WorldShaper
         /// Ensure that any required dependencies or configurations are set before calling this method. 
         /// The activation process is asynchronous and should be awaited to ensure completion.
         /// </remarks>
-        /// <returns>A <see cref="Task"/> representing the asynchronous activation operation.</returns>
-        TaskType Activate();
+        /// <returns>A <see cref="WorldShaperTask"/> representing the asynchronous activation operation.</returns>
+        WorldShaperTask Activate();
 
         /// <summary>
         /// Executes logic when entering a specific <see cref="ILocationPointer"/>.
@@ -56,8 +51,8 @@ namespace WorldShaper
         /// This method is typically invoked automatically by the <see cref="ILocationPointer"/> when the behavior is activated.
         /// Override this method to define custom behavior that should execute upon entering the <see cref="ILocationPointer"/>.
         /// </remarks>
-        /// <returns>A <see cref="Task"/> that represents the asynchronous operation. The task completes when the entry logic has finished executing.</returns>
-        TaskType Enter();
+        /// <returns>A <see cref="WorldShaperTask"/> that represents the asynchronous operation. The task completes when the entry logic has finished executing.</returns>
+        WorldShaperTask Enter();
 
         /// <summary>
         /// Executes logic when exiting a specific <see cref="ILocationPointer"/>.
@@ -65,8 +60,8 @@ namespace WorldShaper
         /// <remarks>
         /// This method is typically invoked automatically by the <see cref="ILocationPointer"/> when the behavior is deactivated.
         /// Override this method to define custom behavior that should execute upon exiting the <see cref="ILocationPointer"/>.
-        /// <returns>A <see cref="Task"/> that represents the asynchronous operation. The task completes when the exit logic has finished executing.</returns>
-        TaskType Exit();
+        /// <returns>A <see cref="WorldShaperTask"/> that represents the asynchronous operation. The task completes when the exit logic has finished executing.</returns>
+        WorldShaperTask Exit();
 
         /// <summary>
         /// Retrieves the current position of the connectable object in the world space.

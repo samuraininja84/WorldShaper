@@ -1,9 +1,10 @@
 using System;
+using System.Linq;
 using System.Threading;
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
-using System.Threading.Tasks;
 
 #if WORLDSHAPER_HAS_UNITASK
 using Cysharp.Threading.Tasks;
@@ -17,6 +18,7 @@ using TaskType = System.Threading.Tasks.Task;
 
 namespace WorldShaper.Threading.Tasks
 {
+    [AsyncMethodBuilder(typeof(WorldShaperTaskMethodBuilder))]
     public readonly struct WorldShaperTask
     {
         private readonly TaskType _task;
@@ -40,8 +42,9 @@ namespace WorldShaper.Threading.Tasks
 
         public static implicit operator TaskType(WorldShaperTask value) => value._task;
 
-
 #if WORLDSHAPER_HAS_UNITASK
+
+        public static Cysharp.Threading.Tasks.UniTask<T> FromResult<T>(T value) => Cysharp.Threading.Tasks.UniTask.FromResult(value);
 
         public static implicit operator WorldShaperTask(Cysharp.Threading.Tasks.UniTask task) => new(task);
 
@@ -70,11 +73,15 @@ namespace WorldShaper.Threading.Tasks
         public readonly void Forget() => Task.Forget();
 
 #else
+        public static System.Threading.Tasks.Task<T> FromResult<T>(T value) => new(TaskType.FromResult(value));
+
         public static TaskType Delay(int milliseconds, CancellationToken token = default) => System.Threading.Tasks.Task.Delay(TimeSpan.FromMilliseconds(milliseconds), token);
 #endif
     }
 
 #if WORLDSHAPER_HAS_UNITASK
+    
+    [AsyncMethodBuilder(typeof(WorldShaperTaskMethodBuilder))]
     public struct WorldShaperTask<T>
     {
         public UniTask<T> _task;
@@ -94,7 +101,7 @@ namespace WorldShaper.Threading.Tasks
             _task = task
         };
 
-        public static implicit operator WorldShaperTask<T>(Task<T> task) => new()
+        public static implicit operator WorldShaperTask<T>(System.Threading.Tasks.Task<T> task) => new()
         {
             _task = task.AsUniTask()
         };
@@ -106,5 +113,14 @@ namespace WorldShaper.Threading.Tasks
 
         public readonly void Forget() => _task.Forget();
     }
+
 #endif
+
+    /// <summary>
+    /// Provides extension methods for combining WorldShaperTask instances.
+    /// </summary>
+    public static class WorldShaperTaskExtensions
+    {
+        public static WorldShaperTask Combine(this IEnumerable<WorldShaperTask> tasks) => new(WorldShaperTask.WhenAll(tasks.Select(t => t.Task)));
+    }
 }

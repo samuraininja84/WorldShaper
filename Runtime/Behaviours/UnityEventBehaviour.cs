@@ -1,11 +1,6 @@
 using UnityEngine;
 using UnityEngine.Events;
-
-#if WORLDSHAPER_HAS_UNITASK
-using TaskType = Cysharp.Threading.Tasks.UniTask;
-#else
-using TaskType = System.Threading.Tasks.Task;
-#endif
+using WorldShaper.Threading.Tasks;
 
 namespace WorldShaper
 {
@@ -16,40 +11,40 @@ namespace WorldShaper
         public UnityEvent onEnter;
         public UnityEvent onExit;
 
-        public TaskType OnInitialize()
+        public WorldShaperTask OnInitialize()
         {
             // Invoke the OnInitialize UnityEvent
             onInitialize?.Invoke();
 
             // Return a completed task
-            return TaskType.CompletedTask;
+            return WorldShaperTask.CompletedTask;
         }
 
-        public TaskType OnActivate()
+        public WorldShaperTask OnActivate()
         {
             // Invoke the OnActivate UnityEvent
             onActivate?.Invoke();
 
             // Return a completed task
-            return TaskType.CompletedTask;
+            return WorldShaperTask.CompletedTask;
         }
 
-        public TaskType OnEnter()
+        public WorldShaperTask OnEnter()
         {
             // Invoke the OnEnter UnityEvent
             onEnter?.Invoke();
 
             // Return a completed task
-            return TaskType.CompletedTask;
+            return WorldShaperTask.CompletedTask;
         }
 
-        public TaskType OnExit()
+        public WorldShaperTask OnExit()
         {
             // Invoke the OnExit UnityEvent
             onExit?.Invoke();
 
             // Return a completed task
-            return TaskType.CompletedTask;
+            return WorldShaperTask.CompletedTask;
         }
     }
 }

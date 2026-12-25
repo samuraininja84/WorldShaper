@@ -38,31 +38,6 @@ namespace WorldShaper
             // Return a UniTask that completes when all provided UniTasks are completed.
             return UniTask.WhenAll(tasks);
         }
-
-        /// <summary>
-        /// Marks a UniTask to be forgotten, meaning any exceptions thrown by the UniTask will be caught and handled.
-        /// </summary>
-        /// <param name="task">The UniTask to be forgotten.</param>
-        /// <param name="onException">The optional action to execute when an exception is caught. If provided, the exception will not be rethrown.</param>
-        public static async void Forget(this UniTask task, Action<Exception> onException = null)
-        {
-            // Try to run the UniTask asynchronously, if it is already completed, this will not block.
-            try
-            {
-                // Await the UniTask to ensure it runs to completion.
-                await task;
-            }
-
-            // Catch any exceptions that occur during the UniTask execution.
-            catch (Exception exception)
-            {
-                // If no exception handler is provided, rethrow the exception.
-                if (onException == null) throw exception;
-
-                // If an exception handler is provided, call it with the exception.
-                onException(exception);
-            }
-        }
     }
 }
 

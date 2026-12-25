@@ -1,10 +1,5 @@
 using UnityEngine;
-
-#if WORLDSHAPER_HAS_UNITASK
-using TaskType = Cysharp.Threading.Tasks.UniTask;
-#else
-using TaskType = System.Threading.Tasks.Task;
-#endif
+using WorldShaper.Threading.Tasks;
 
 namespace WorldShaper
 {
@@ -17,7 +12,7 @@ namespace WorldShaper
 
         public Vector3 Position => transform.position + positionOffset;
 
-        public virtual TaskType OnActivate()
+        public virtual WorldShaperTask OnActivate()
         {
             // Ensure the target reference is valid
             target.FindIfNull();
@@ -26,7 +21,7 @@ namespace WorldShaper
             target.Set(Position);
 
             // Return a completed task
-            return TaskType.CompletedTask;
+            return WorldShaperTask.CompletedTask;
         }
 
         private void OnDrawGizmosSelected()
