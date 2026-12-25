@@ -1657,7 +1657,7 @@ namespace WorldShaper.Editor
             }
         }
 
-        public void CancelLoadTask()
+        private void CancelLoadTask()
         {
             // Cancel any ongoing transition if a new area load is requested while transitioning
             source?.Cancel();

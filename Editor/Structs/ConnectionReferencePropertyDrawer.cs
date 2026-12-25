@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using WorldShaper.Threading.Tasks;
 using Eflatun.SceneReference;
 
 namespace WorldShaper.Editor
@@ -96,24 +97,10 @@ namespace WorldShaper.Editor
             var loadDestinationContent = new GUIContent(EditorGUIUtility.FindTexture(IconPathExtensions.ToImagePath("LoadDestination")), "Load the destination area for this connection");
 
             // Draw the load area button
-            if (GUI.Button(loadAreaRect, loadAreaContent, buttonStyle))
-            {
-                // Cancel any ongoing transition if a new area load is requested while transitioning
-                if (Transistor.IsTransitioning) CancelLoadTask();
-
-                // Load the area using the area handle and connection name
-                LoadArea(handle, connectionNameProperty.stringValue, source.Token);
-            }
+            if (GUI.Button(loadAreaRect, loadAreaContent, buttonStyle)) TryLoadArea(handle, connectionNameProperty.stringValue);
 
             // Draw the load button
-            if (GUI.Button(loadDestinationRect, loadDestinationContent, buttonStyle))
-            {
-                // Cancel any ongoing transition if a new area load is requested while transitioning
-                if (Transistor.IsTransitioning) CancelLoadTask();
-
-                // Load the destination area using the area handle and connection name
-                LoadDestination(handle, connectionNameProperty.stringValue, source.Token);
-            }
+            if (GUI.Button(loadDestinationRect, loadDestinationContent, buttonStyle)) TryLoadDestination(handle, connectionNameProperty.stringValue);
 
             // Re-enable GUI if it was disabled
             GUI.enabled = true;
@@ -149,7 +136,25 @@ namespace WorldShaper.Editor
             EditorGUI.EndProperty();
         }
 
-        public void CancelLoadTask()
+        private async void TryLoadArea(AreaHandle handle, string connectionName)
+        {
+            // Cancel any ongoing transition if a new area load is requested while transitioning
+            if (Transistor.IsTransitioning) CancelLoadTask();
+
+            // Load the area using the area handle and connection name
+            await LoadArea(handle, connectionName, source.Token);
+        }
+
+        private async void TryLoadDestination(AreaHandle handle, string connectionName)
+        {
+            // Cancel any ongoing transition if a new area load is requested while transitioning
+            if (Transistor.IsTransitioning) CancelLoadTask();
+
+            // Load the destination area using the area handle and connection name
+            await LoadDestination(handle, connectionName, source.Token);
+        }
+
+        private void CancelLoadTask()
         {
             // Cancel any ongoing transition if a new area load is requested while transitioning
             source?.Cancel();
@@ -309,7 +314,7 @@ namespace WorldShaper.Editor
             }
         }
 
-        private static void LoadArea(AreaHandle handle, string connectionName, CancellationToken token)
+        private static async WorldShaperTask LoadArea(AreaHandle handle, string connectionName, CancellationToken token)
         {
             // Get the handle name for logging purposes, replacing any underscores with spaces
             string handleName = handle.Name.Replace("_", " ");
@@ -327,44 +332,53 @@ namespace WorldShaper.Editor
             // Get the connection using the selected endPoint name
             Connection connection = handle.GetConnection(connectionName);
 
-            // Check if play mode is active
-            if (!Application.isPlaying)
+            // Try to load the area using the connection, and catch any exceptions that may occur during the process
+            try
             {
-                // Check if the requested scene is already loaded
-                bool isLoaded = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(handle.activeScene.Path).isLoaded;
-
-                // If not, open the scene first using the Editor SceneManager
-                if (!isLoaded)
+                // Check if play mode is active
+                if (!Application.isPlaying)
                 {
-                    // Ask the user if they want to save the current scene if there are unsaved changes before opening the new scene
-                    if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(handle.activeScene.Path);
-                }
+                    // Check if the requested scene is already loaded
+                    bool isLoaded = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(handle.activeScene.Path).isLoaded;
 
-                // Find the location with the connection name
-                ILocationPointer[] pointer = ILocationPointerExtensions.GetAllLocations().ToArray();
-                ILocationPointer target = pointer.FirstOrDefault(c => c.GetEndpoint() == connectionName);
+                    // If not, open the scene first using the Editor SceneManager
+                    if (!isLoaded)
+                    {
+                        // Ask the user if they want to save the current scene if there are unsaved changes before opening the new scene
+                        if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(handle.activeScene.Path);
+                    }
 
-                // Move the camera to the target pointer if found
-                if (target != null)
-                {
-                    // Set the camera position to the target location's position
-                    SceneView.lastActiveSceneView.pivot = target.GetPosition();
-                    SceneView.lastActiveSceneView.Repaint();
+                    // Find the location with the connection name
+                    ILocationPointer[] pointer = ILocationPointerExtensions.GetAllLocations().ToArray();
+                    ILocationPointer target = pointer.FirstOrDefault(c => c.GetEndpoint() == connectionName);
+
+                    // Move the camera to the target pointer if found
+                    if (target != null)
+                    {
+                        // Set the camera position to the target location's position
+                        SceneView.lastActiveSceneView.pivot = target.GetPosition();
+                        SceneView.lastActiveSceneView.Repaint();
+                    }
+                    else
+                    {
+                        // Log a warning if no location is found with the specified connection name
+                        Debug.LogWarning($"No connectable found with name '{connectionName}' in the loaded area.");
+                    }
                 }
                 else
                 {
-                    // Log a warning if no location is found with the specified connection name
-                    Debug.LogWarning($"No connectable found with name '{connectionName}' in the loaded area.");
+                    // Load the area using the connection
+                    await connection.LoadAreaAsTask(token);
                 }
             }
-            else
+            catch (System.Threading.Tasks.TaskCanceledException)
             {
-                // Load the area using the connection
-                connection.LoadArea(token);
+                // Handle the cancellation of the area load operation gracefully
+                Debug.LogWarning("Area load operation was canceled.");
             }
         }
 
-        private static void LoadDestination(AreaHandle handle, string connectionName, CancellationToken token)
+        private static async WorldShaperTask LoadDestination(AreaHandle handle, string connectionName, CancellationToken token)
         {
             // Get the connection using the selected endPoint name
             Connection connection = handle.GetConnection(connectionName);
@@ -379,40 +393,49 @@ namespace WorldShaper.Editor
                 return;
             }
 
-            // Check if play mode is active
-            if (!Application.isPlaying)
+            // Try to load the area using the connection, and catch any exceptions that may occur during the process
+            try
             {
-                // Check if the requested scene is already loaded
-                bool isLoaded = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(connection.Destination.Path).isLoaded;
-
-                // If not, open the scene first using the Editor SceneManager
-                if (!isLoaded)
+                // Check if play mode is active
+                if (!Application.isPlaying)
                 {
-                    // Ask the user if they want to save the current scene if there are unsaved changes before opening the new scene
-                    if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(connection.Destination.Path);
-                }
+                    // Check if the requested scene is already loaded
+                    bool isLoaded = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(connection.Destination.Path).isLoaded;
 
-                // Find the location with the connection name
-                ILocationPointer[] pointer = ILocationPointerExtensions.GetAllLocations().ToArray();
-                ILocationPointer target = pointer.FirstOrDefault(c => c.GetEndpoint() == connection.Endpoint);
+                    // If not, open the scene first using the Editor SceneManager
+                    if (!isLoaded)
+                    {
+                        // Ask the user if they want to save the current scene if there are unsaved changes before opening the new scene
+                        if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(connection.Destination.Path);
+                    }
 
-                // Move the camera to the target pointer if found
-                if (target != null)
-                {
-                    // Set the camera position to the target pointer's position
-                    SceneView.lastActiveSceneView.pivot = target.GetPosition();
-                    SceneView.lastActiveSceneView.Repaint();
+                    // Find the location with the connection name
+                    ILocationPointer[] pointer = ILocationPointerExtensions.GetAllLocations().ToArray();
+                    ILocationPointer target = pointer.FirstOrDefault(c => c.GetEndpoint() == connection.Endpoint);
+
+                    // Move the camera to the target pointer if found
+                    if (target != null)
+                    {
+                        // Set the camera position to the target pointer's position
+                        SceneView.lastActiveSceneView.pivot = target.GetPosition();
+                        SceneView.lastActiveSceneView.Repaint();
+                    }
+                    else
+                    {
+                        // Log a warning if no pointer is found with the specified connection name
+                        Debug.LogWarning($"No connectable found with name '{connection.Endpoint}' in {connection.Destination.Name}.");
+                    }
                 }
                 else
                 {
-                    // Log a warning if no pointer is found with the specified connection name
-                    Debug.LogWarning($"No connectable found with name '{connection.Endpoint}' in {connection.Destination.Name}.");
+                    // Load the destination using the connection
+                    await connection.LoadDestinationAsTask(token);
                 }
             }
-            else
+            catch (System.Threading.Tasks.TaskCanceledException)
             {
-                // Load the destination using the connection
-                connection.LoadDestination(token);
+                // Handle the cancellation of the destination load operation gracefully
+                Debug.LogWarning("Destination load operation was canceled.");
             }
         }
 
