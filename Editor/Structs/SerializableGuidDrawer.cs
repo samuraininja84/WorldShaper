@@ -17,7 +17,7 @@ namespace WorldShaper.Editor
             EditorGUI.BeginProperty(position, label, property);
 
             // Draw the label for the GUID
-            EditorGUI.PropertyField(position, property, new GUIContent(label.text + " (GUID)"), true);
+            EditorGUI.PropertyField(position, property, new GUIContent(label.text), true);
 
             // Width for the button
             float buttonWidth = 20f;
@@ -72,10 +72,12 @@ namespace WorldShaper.Editor
             position.width = buttonWidth;
 
             // Create an button style for the context menu
-            GUIStyle buttonStyle = new GUIStyle(EditorStyles.miniButton);
-            buttonStyle.padding = new RectOffset(1, 1, 1, 1);
-            buttonStyle.fixedHeight = EditorGUIUtility.singleLineHeight;
-            buttonStyle.fixedWidth = buttonWidth;
+            var buttonStyle = new GUIStyle(EditorStyles.miniButton)
+            {
+                padding = new RectOffset(1, 1, 1, 1),
+                fixedHeight = EditorGUIUtility.singleLineHeight,
+                fixedWidth = buttonWidth
+            };
 
             // Create an context menu icon for the button
             GUIContent contextMenu = EditorGUIUtility.IconContent("d_Settings");
@@ -97,7 +99,7 @@ namespace WorldShaper.Editor
         /// <param name="property">The serialized property for which the context menu is displayed. This property must represent a valid GUID.</param>
         private void ShowContextMenu(SerializedProperty property)
         {
-            GenericMenu menu = new GenericMenu();
+            var menu = new GenericMenu();
             menu.AddItem(new GUIContent("Copy GUID"), false, () => CopyGuid(property));
             menu.AddItem(new GUIContent("Paste GUID"), false, () => PasteGuid(property));
             menu.AddItem(new GUIContent("Reset GUID"), false, () => ResetGuid(property));
@@ -217,7 +219,12 @@ namespace WorldShaper.Editor
         {
             // Create a confirmation dialog before regenerating the GUID
             const string warning = "Are you sure you want to regenerate the GUID?";
-            if (!EditorUtility.DisplayDialog("Reset GUID", warning, "Yes", "No")) return;
+
+            // Check if the GUID is empty (all parts are zero)
+            bool isEmpty = GetGuidParts(property).All(x => x != null && x.uintValue == 0);
+
+            // Ask the user if they want to regenerate the GUID, unless it is empty (in which case we skip the confirmation)
+            if (!EditorUtility.DisplayDialog("Regenerate GUID", warning, "Yes", "No") && !isEmpty) return;
 
             // Generate a new GUID and update the serialized property parts
             byte[] bytes = Guid.NewGuid().ToByteArray();

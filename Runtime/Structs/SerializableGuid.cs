@@ -32,7 +32,7 @@ namespace WorldShaper
 
         // Implicit conversion operators allow for easy conversion between SerializableGuid and Guid types.
         public static implicit operator Guid(SerializableGuid serializableGuid) => serializableGuid.ToGuid();
-        public static implicit operator SerializableGuid(Guid guid) => new SerializableGuid(guid);
+        public static implicit operator SerializableGuid(Guid guid) => new(guid);
 
         // Implicit conversion from string to SerializableGuid
         public static implicit operator SerializableGuid(string hexString)
@@ -105,7 +105,7 @@ namespace WorldShaper
         /// </summary>
         /// <remarks>The provided <paramref name="guid"/> is split into four 32-bit unsigned integer parts to facilitate serialization and deserialization.</remarks>
         /// <param name="guid">The <see cref="Guid"/> to be converted into a serializable format.</param>
-        public static SerializableGuid FromGuid(Guid guid) => new SerializableGuid(guid);
+        public static SerializableGuid FromGuid(Guid guid) => new(guid);
 
         /// <summary>
         /// Replaces the current instance with the specified <see cref="SerializableGuid"/>.
