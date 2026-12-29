@@ -292,15 +292,12 @@ namespace WorldShaper.Editor
         /// </summary>
         /// <param name="guidParts">An array of serialized properties representing the parts of the GUID. The array must contain exactly four elements, each corresponding to a 32-bit unsigned integer value.</param>
         /// <returns>A string representation of the GUID, formatted as a sequence of four 8-character hexadecimal segments.</returns>
-        private static string BuildGuidString(SerializedProperty[] guidParts)
-        {
-            return new StringBuilder()
-                .AppendFormat("{0:X8}", guidParts[0].uintValue)
-                .AppendFormat("{0:X8}", guidParts[1].uintValue)
-                .AppendFormat("{0:X8}", guidParts[2].uintValue)
-                .AppendFormat("{0:X8}", guidParts[3].uintValue)
-                .ToString();
-        }
+        private static string BuildGuidString(SerializedProperty[] guidParts) => new StringBuilder()
+            .AppendFormat("{0:X8}", guidParts[0].uintValue)
+            .AppendFormat("{0:X8}", guidParts[1].uintValue)
+            .AppendFormat("{0:X8}", guidParts[2].uintValue)
+            .AppendFormat("{0:X8}", guidParts[3].uintValue)
+            .ToString();
 
         /// <summary>
         /// Retrieves an array of serialized properties corresponding to the individual parts of a GUID.
