@@ -16,7 +16,7 @@ namespace WorldShaper.Editor
         private SerializedProperty connectionsProperty;
         private ReorderableList additiveScenesList;
         private ReorderableList connectionsList;
-        private bool showConnections = true;
+        private readonly bool showConnections = true;
 
         private void OnEnable()
         {
@@ -40,6 +40,126 @@ namespace WorldShaper.Editor
 
             // Create a ReorderableList for the connections property
             CreateConnectionsList();
+        }
+
+        public override void OnInspectorGUI()
+        {
+            // If the additiveScenesList or connectionsList is null, recreate them
+            if (additiveScenesList == null) CreateAdditiveScenesList();
+            if (connectionsList == null) CreateConnectionsList();
+
+            // Start the change check
+            EditorGUI.BeginChangeCheck();
+
+            // Update the serialized object
+            serializedObject.Update();
+
+            // Display the script field for the AreaHandle component and disable the script field
+            GUI.enabled = false;
+            EditorGUILayout.PropertyField(script);
+            GUI.enabled = true;
+
+            // Remove a gap between the script field and the current scene field
+            EditorGUILayout.Space(-10);
+
+            // Display the active scene field
+            EditorGUILayout.PropertyField(activeSceneProperty);
+
+            // Display the area handle type field
+            EditorGUILayout.PropertyField(areaHandleTypeProperty);
+
+            // Add a space between the persistent scene field and the additive scenes field
+            EditorGUILayout.Separator();
+
+            // If it is a persistent scene do not allow additive scenes or connections
+            if (areaHandle.Persistent() && (areaHandle.HasAdditiveScenes() || areaHandle.HasConnections()))
+            {
+                // Add a label for the buttons section
+                EditorGUILayout.LabelField("Clean Up Actions", EditorStyles.boldLabel);
+
+                // Draw a button to clear all additive scenes if there are any
+                if (areaHandle.HasAdditiveScenes())
+                {
+                    // Draw a button to clear all additive scenes
+                    if (GUILayout.Button("Clear All Additive Scenes"))
+                    {
+                        // Clear all additive scenes in the area handle
+                        areaHandle.additiveScenes.Clear();
+
+                        // Apply the modified properties to the serialized object
+                        serializedObject.ApplyModifiedProperties();
+                    }
+                }
+
+                // Draw a button to clear all connections if there are any
+                if (areaHandle.HasConnections())
+                {
+                    // Draw a button to clear all connections
+                    if (GUILayout.Button("Clear All Connections"))
+                    {
+                        // Clear all connections in the area handle
+                        areaHandle.ClearConnections();
+
+                        // Apply the modified properties to the serialized object
+                        serializedObject.ApplyModifiedProperties();
+                    }
+                }
+
+                // Add a space between the info box and the buttons
+                EditorGUILayout.Separator();
+
+                // Draw a warning message if there are any additive scenes or connections
+                DrawPersistentSceneWarning();
+            }
+            else if (areaHandle.Impassable())
+            {
+                // Display the additive scenes field
+                additiveScenesList.DoLayoutList();
+
+                // Draw a button to clear all connections if there are any
+                if (areaHandle.HasConnections())
+                {
+                    // Add a space between the additive scenes field and the buttons
+                    EditorGUILayout.Separator();
+
+                    // Add a label for the buttons section
+                    EditorGUILayout.LabelField("Clean Up Actions", EditorStyles.boldLabel);
+
+                    // Draw a button to clear all connections
+                    if (GUILayout.Button("Clear All Connections"))
+                    {
+                        // Clear all connections in the area handle
+                        areaHandle.ClearConnections();
+
+                        // Apply the modified properties to the serialized object
+                        serializedObject.ApplyModifiedProperties();
+                    }
+
+                    // Draw a warning message if there are any connections
+                    EditorGUILayout.HelpBox($"This Area Handle is marked as impassable but has {areaHandle.connections.Count} connections. Please clear them to avoid issues.", MessageType.Warning);
+                }
+            }
+            else if (areaHandle.Normal()) 
+            {
+                // Display the additive scenes field
+                additiveScenesList.DoLayoutList();
+
+                // Add a space between the additive scenes field and the connections section
+                EditorGUILayout.Separator();
+
+                // Add a label for the connections section
+                EditorGUILayout.LabelField("Connections", EditorStyles.boldLabel);
+
+                // Display the connections field
+                connectionsList.DoLayoutList();
+            }
+
+            // End the change check
+            if (EditorGUI.EndChangeCheck())
+            {
+                // Apply the modified properties to the serialized object
+                serializedObject.ApplyModifiedProperties();
+            }
         }
 
         private void CreateAdditiveScenesList()
@@ -298,126 +418,6 @@ namespace WorldShaper.Editor
                     element.ApplyModifiedProperties();
                 }
             };
-        }
-
-        public override void OnInspectorGUI()
-        {
-            // If the additiveScenesList or connectionsList is null, recreate them
-            if (additiveScenesList == null) CreateAdditiveScenesList();
-            if (connectionsList == null) CreateConnectionsList();
-
-            // Start the change check
-            EditorGUI.BeginChangeCheck();
-
-            // Update the serialized object
-            serializedObject.Update();
-
-            // Display the script field for the AreaHandle component and disable the script field
-            GUI.enabled = false;
-            EditorGUILayout.PropertyField(script);
-            GUI.enabled = true;
-
-            // Remove a gap between the script field and the current scene field
-            EditorGUILayout.Space(-10);
-
-            // Display the active scene field
-            EditorGUILayout.PropertyField(activeSceneProperty);
-
-            // Display the area handle type field
-            EditorGUILayout.PropertyField(areaHandleTypeProperty);
-
-            // Add a space between the persistent scene field and the additive scenes field
-            EditorGUILayout.Separator();
-
-            // If it is a persistent scene do not allow additive scenes or connections
-            if (areaHandle.Persistent() && (areaHandle.HasAdditiveScenes() || areaHandle.HasConnections()))
-            {
-                // Add a label for the buttons section
-                EditorGUILayout.LabelField("Clean Up Actions", EditorStyles.boldLabel);
-
-                // Draw a button to clear all additive scenes if there are any
-                if (areaHandle.HasAdditiveScenes())
-                {
-                    // Draw a button to clear all additive scenes
-                    if (GUILayout.Button("Clear All Additive Scenes"))
-                    {
-                        // Clear all additive scenes in the area handle
-                        areaHandle.additiveScenes.Clear();
-
-                        // Apply the modified properties to the serialized object
-                        serializedObject.ApplyModifiedProperties();
-                    }
-                }
-
-                // Draw a button to clear all connections if there are any
-                if (areaHandle.HasConnections())
-                {
-                    // Draw a button to clear all connections
-                    if (GUILayout.Button("Clear All Connections"))
-                    {
-                        // Clear all connections in the area handle
-                        areaHandle.ClearConnections();
-
-                        // Apply the modified properties to the serialized object
-                        serializedObject.ApplyModifiedProperties();
-                    }
-                }
-
-                // Add a space between the info box and the buttons
-                EditorGUILayout.Separator();
-
-                // Draw a warning message if there are any additive scenes or connections
-                DrawPersistentSceneWarning();
-            }
-            else if (areaHandle.Impassable())
-            {
-                // Display the additive scenes field
-                additiveScenesList.DoLayoutList();
-
-                // Draw a button to clear all connections if there are any
-                if (areaHandle.HasConnections())
-                {
-                    // Add a space between the additive scenes field and the buttons
-                    EditorGUILayout.Separator();
-
-                    // Add a label for the buttons section
-                    EditorGUILayout.LabelField("Clean Up Actions", EditorStyles.boldLabel);
-
-                    // Draw a button to clear all connections
-                    if (GUILayout.Button("Clear All Connections"))
-                    {
-                        // Clear all connections in the area handle
-                        areaHandle.ClearConnections();
-
-                        // Apply the modified properties to the serialized object
-                        serializedObject.ApplyModifiedProperties();
-                    }
-
-                    // Draw a warning message if there are any connections
-                    EditorGUILayout.HelpBox($"This Area Handle is marked as impassable but has {areaHandle.connections.Count} connections. Please clear them to avoid issues.", MessageType.Warning);
-                }
-            }
-            else if (areaHandle.Normal()) 
-            {
-                // Display the additive scenes field
-                additiveScenesList.DoLayoutList();
-
-                // Add a space between the additive scenes field and the connections section
-                EditorGUILayout.Separator();
-
-                // Add a label for the connections section
-                EditorGUILayout.LabelField("Connections", EditorStyles.boldLabel);
-
-                // Display the connections field
-                connectionsList.DoLayoutList();
-            }
-
-            // End the change check
-            if (EditorGUI.EndChangeCheck())
-            {
-                // Apply the modified properties to the serialized object
-                serializedObject.ApplyModifiedProperties();
-            }
         }
 
         private static GUIStyle GetMiniButtonStyle()
