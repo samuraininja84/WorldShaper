@@ -26,7 +26,7 @@ namespace WorldShaper
         /// </summary>
         public TInterface Value
         {
-            get => underlyingValue switch
+            readonly get => underlyingValue switch
             {
                 null => null,
                 TInterface @interface => @interface,
@@ -45,7 +45,7 @@ namespace WorldShaper
         /// </summary>
         public Object UnderlyingValue
         {
-            get => underlyingValue;
+            readonly get => underlyingValue;
             set => underlyingValue = value;
         }
 
