@@ -718,11 +718,11 @@ namespace WorldShaper.Editor
 
             // Display a button to create a new connection for the area handle
             var plusContent = EditorGUIUtility.IconContent("d_Toolbar Plus");
-            plusContent.tooltip = $"Create New Connection for the {handleName} area";
+            plusContent.tooltip = $"Create New Connection for the '{handleName}' area";
             if (GUILayout.Button(plusContent, buttonStyle)) handle.CreateConnection();
 
             // Display a button to load the area for the area handle
-            var loadContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("LoadArea")), $"Load the area for the {handleName} area");
+            var loadContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("LoadArea")), $"Load the area for the '{handleName}' area");
 
             // Check if the handle is valid before allowing us to load the scene
             if (!handle.IsValid) GUI.contentColor = InvalidColor;
@@ -745,7 +745,7 @@ namespace WorldShaper.Editor
             if (handle.HasConnections())
             {
                 // Get the button content for the check for missing passages button
-                var checkContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("Check")), $"Check for missing passages in the current scene for the {handleName} area");
+                var checkContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("Check")), $"Check for missing passages in the current scene for the '{handleName}' area");
 
                 // If the active scene isn't the same as the area handle's active scene, hide the button
                 if (handle.activeScene.LoadedScene.IsValid())
@@ -755,7 +755,7 @@ namespace WorldShaper.Editor
                 }
 
                 // Get the button content for the clear all connections button
-                var clearContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("ClearAll")), $"Clear All Connections for the {handleName} area");
+                var clearContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("ClearAll")), $"Clear All Connections for the '{handleName}' area");
 
                 // Draw the button to clear all connections
                 if (GUILayout.Button(clearContent, buttonStyle)) handle.ClearConnections();
@@ -975,7 +975,7 @@ namespace WorldShaper.Editor
                     if (GUI.Button(selectRect, selectContent, selectStyle)) Selection.activeObject = connection;
 
                     // Create GUIContent for the load area button
-                    var loadContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("LoadArea")), $"Load the area for {connection.connectionName}");
+                    var loadContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("LoadArea")), $"Load the area for '{connection.Name}'");
 
                     // Check if the connection is valid before allowing us to load the scene
                     if (!connection.IsValid) GUI.contentColor = InvalidColor;
@@ -998,7 +998,7 @@ namespace WorldShaper.Editor
                     if (!connection.IsValid) GUI.contentColor = Color.white;
 
                     // Get the icon and tooltip for the load destination button
-                    var loadDestinationContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("LoadDestination")), $"Load the destination area for this {connection.connectionName}");
+                    var loadDestinationContent = new GUIContent(EditorGUIUtility.FindTexture(ToImagePath("LoadDestination")), $"Load the destination area for '{connection.Name}'");
 
                     // Check if the connection is valid before allowing us to load the scene
                     if (!connection.IsValid) GUI.contentColor = InvalidColor;
